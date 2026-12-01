@@ -1,0 +1,116 @@
+# Packaging for Clean Your Phone.
+#
+# What ships is the esbuild bundle, the window's static files and the
+# hand-authored CommonJS preload. No node_modules: pnpm links workspace
+# packages as symlinks that a packager cannot reliably follow, so the main
+# process is bundled with its dependencies inlined instead.
+appId: com.unusdon.cleanyourphone
+productName: Clean Your Phone
+copyright: Copyright © 2026 unusdon. Licensed under the GNU GPL v3.0 or later.
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/main-bundle.cjs
+  # A source map costs little and makes a crash report readable. The project is
+  # GPL anyway, so there is no source to hide.
+  - dist/main-bundle.cjs.map
+  - dist/preload/preload.cjs
+  - dist/renderer/*.html
+  - dist/renderer/*.css
+  - dist/renderer/*.js
+  - dist/renderer/*.js.map
+  # The window imports from dist/shared. Leaving this out ships a window whose
+  # module graph cannot resolve, which fails silently: the page loads, the
+  # preload bridge works, and the interface simply never progresses past its
+  # first frame.
+  - dist/shared/*.js
+  - dist/shared/*.js.map
+  - package.json
+  # tsc emits declarations and declaration maps next to the output. They are
+  # for consumers of the packages, not for an installed application, and the
+  # maps point at source paths on the build machine.
+  - '!**/*.d.ts'
+  - '!**/*.d.ts.map'
+  - '!**/*.tsbuildinfo'
+  # The bundle inlines every dependency and requires nothing but electron and
+  # Node builtins, so the resolved workspace packages would ship a second,
+  # dead copy of the same code — TypeScript sources included.
+  - '!node_modules/**'
+
+extraResources:
+  # The catalogue ships beside the app rather than inside the bundle, so an
+  # installed copy stays readable and auditable by whoever wants to check what
+  # the tool believes about their phone.
+  - from: ../../packages/catalog/data
+    to: catalog-data
+
+# A licence this size belongs beside the app, not only in a repository.
+extraFiles:
+  - from: ../../LICENSE
+    to: LICENSE.txt
+
+asar: true
+npmRebuild: false
+# Nothing is published from a developer machine. Releases come from CI, from a
+# tagged commit.
+publish: null
+
+mac:
+  category: public.app-category.utilities
+  # One download that works on both Apple silicon and Intel: a person who does
+  # not know which chip they have cannot pick the wrong one.
+  target:
+    - target: dmg
+      arch: [universal]
+    - target: zip
+      arch: [universal]
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  # Notarisation runs when Apple credentials are present in the environment and
+  # is skipped otherwise, so an unsigned local build still works.
+  notarize: false
+
+dmg:
+  title: Clean Your Phone
+  contents:
+    - x: 140
+      y: 180
+      type: file
+    - x: 400
+      y: 180
+      type: link
+      path: /Applications
+
+win:
+  target:
+    - target: nsis
+      arch: [x64, arm64]
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  # The uninstaller leaves restore points and logs alone: they live in the
+  # user's own data directory and removing them would destroy someone's only
+  # way of undoing a clean.
+  deleteAppDataOnUninstall: false
+
+linux:
+  category: Utility
+  synopsis: Remove preinstalled bloatware, ads and tracking from an Android phone
+  description: >-
+    Clean Your Phone removes the software your Android phone came with and you
+    never chose, in plain English, without breaking anything. Every change is
+    reversible.
+  target:
+    - target: AppImage
+      arch: [x64, arm64]
+    - target: deb
+      arch: [x64, arm64]

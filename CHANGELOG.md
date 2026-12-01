@@ -50,6 +50,29 @@ file is bumped only in a major release, and the tool refuses to read a
   nothing by hand. An `adb` already on the machine is used instead, and nothing
   is downloaded.
 
+- **Installers for macOS, Windows and Linux**, built by GitHub Actions from a
+  tagged commit into a draft release, with SHA-256 checksums for every file.
+  macOS is a single universal download signed with a Developer ID certificate
+  and notarised; Windows builds are not signed yet and SmartScreen will say so.
+- **A test that verifies the packaged app**, not just the source tree, by
+  launching the built bundle against a stub device and watching which adb
+  commands it issues.
+
+### Fixed
+
+- The packaged app shipped without `dist/shared`, so the window loaded, exposed
+  its bridge and then silently never progressed. Found by the new packaged-app
+  test, which fails with five errors when that directory is missing.
+- `import.meta.url` is empty once the main process is bundled to CommonJS, so
+  the preload path, the window's HTML path and the catalogue lookup all
+  resolved to the wrong place in a packaged build.
+- `app.getAppPath()` follows however Electron was launched and pointed at the
+  wrong directory when given a script path; paths now derive from the bundle's
+  own location.
+- The window's sticky action bar covered the last item's text, so a
+  consequence an owner needs to read before deciding was unreachable.
+- The window footer showed Electron's version instead of the application's.
+
 ### Notes on this release
 
 Nothing in the catalogue is marked `device-tested` except where it genuinely

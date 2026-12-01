@@ -5,7 +5,16 @@
   "description": "Clean Your Phone desktop app \u2014 plug in a phone, remove the junk, undo it any time.",
   "type": "module",
   "license": "GPL-3.0-or-later",
-  "main": "dist/main/index.js",
+  "author": {
+    "name": "unusdon",
+    "email": "unusdon@gmail.com"
+  },
+  "homepage": "https://github.com/unusdon/cleanyourphone",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/unusdon/cleanyourphone.git"
+  },
+  "main": "dist/main-bundle.cjs",
   "scripts": {
     "build": "tsc --build && node scripts/copy-static.js && node scripts/bundle.js",
     "start": "electron .",
@@ -14,7 +23,8 @@
     "dist:mac": "electron-builder --mac --publish never",
     "dist:win": "electron-builder --win --publish never",
     "dist:linux": "electron-builder --linux --publish never",
-    "bundle": "node scripts/bundle.js"
+    "bundle": "node scripts/bundle.js",
+    "smoke:packaged": "node test/smoke-packaged.js"
   },
   "dependencies": {
     "@cleanyourphone/catalog": "workspace:*",

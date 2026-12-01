@@ -6,7 +6,7 @@ mind.**
 
 [![CI](https://github.com/unusdon/cleanyourphone/actions/workflows/ci.yml/badge.svg)](https://github.com/unusdon/cleanyourphone/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-281%20passing-3ec28f)](packages)
+[![Tests](https://img.shields.io/badge/tests-301%20passing-3ec28f)](packages)
 [![Coverage](https://img.shields.io/badge/coverage-99%25%20lines-3ec28f)](vitest.config.ts)
 [![Node](https://img.shields.io/badge/node-26.3.0-5fa04e?logo=node.js&logoColor=white)](.nvmrc)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white)](tsconfig.base.json)
@@ -72,27 +72,29 @@ the app and keeps its files on the phone, which is what makes undo work.
 
 ### The desktop app
 
-> **Not yet published as a download.** The app is complete and tested, but
-> installers are not built or released yet — see
-> [What is not finished](#what-is-not-finished). For now it runs from source:
->
-> ```bash
-> pnpm install
-> pnpm typecheck
-> pnpm --filter @cleanyourphone/desktop build
-> pnpm --filter @cleanyourphone/desktop start
-> ```
+> **No release published yet.** Installers build and have been verified, but
+> nothing has been tagged, so the Releases page is empty. See
+> [What is not finished](#what-is-not-finished).
 
-Once installers exist, this is the path for someone who will not open a
-terminal: download, open, plug in the phone. On first run the app fetches adb
-from Google automatically — you install no Android tools by hand, and we do not
+Download, open, plug in the phone. On first run the app fetches adb from Google
+automatically — you install no Android tools by hand, and we do not
 redistribute Google's. It needs an internet connection once, for that.
 
-| Platform | Engine supported | Installer published |
+| Platform | Installer | Signed |
 | --- | --- | --- |
-| macOS 12+ (Apple silicon and Intel) | Yes | Not yet |
-| Windows 10 and 11 (x64) | Yes | Not yet |
-| Linux (x64) | Yes | Not yet |
+| macOS 12+ (one universal download, Apple silicon and Intel) | `.dmg`, ~173 MB | Yes — Developer ID, notarised |
+| Windows 10 and 11 (x64, arm64) | `.exe` installer | **No** — SmartScreen will warn |
+| Linux (x64, arm64) | AppImage and `.deb` | Unsigned by convention; verify the checksum |
+
+To build them yourself:
+
+```bash
+pnpm install
+pnpm --filter @cleanyourphone/desktop build
+pnpm --filter @cleanyourphone/desktop dist
+```
+
+See [RELEASING.md](RELEASING.md) for signing and notarisation.
 
 ### The command line (if you prefer a terminal)
 
@@ -299,7 +301,7 @@ enforces this honesty: a `device-tested` claim must name the model and date, and
 only devices a maintainer has actually used are permitted.
 
 **The safety guards are tested thoroughly; the catalogue's judgement calls are
-not.** The engine has 281 automated tests at 99% line coverage, and every parser
+not.** The engine has 301 automated tests at 98.5% line coverage, and every parser
 runs against verbatim output captured from a real device. That means the refusal
 logic is reliable. It does not mean every tier we have assigned is the right
 call on your particular ROM.
@@ -329,11 +331,17 @@ settings)" toggle is the first thing to check.
 Stated plainly, because a half-finished thing described as finished is worse
 than one described accurately.
 
-**Installers are not built or published.** There is no packaging configuration
-and no release pipeline, so there is nothing on the Releases page. The desktop
-app runs from source today. Packaging also needs code-signing certificates —
-without them macOS and Windows will warn users that the app is untrusted, which
-would undermine the whole point of being usable by someone inexperienced.
+**Nothing has been released yet.** Packaging works — macOS, Windows and Linux
+installers build, and a test launches the packaged macOS app and verifies it
+reaches the point of reading a phone — but no version has been tagged, so the
+Releases page is empty.
+
+**Windows builds are unsigned.** SmartScreen will tell users the publisher is
+unknown. Fixing it needs a Windows code-signing certificate from a commercial
+CA (roughly $200–400 a year), which is a separate purchase from an Apple
+Developer membership. For a tool aimed at people who do not open terminals,
+this is a real barrier and it should not stay unsolved. macOS is fine: those
+builds are signed with a Developer ID certificate and notarised.
 
 **The CLI is not published to npm.** `npm install -g @cleanyourphone/cli` will
 not work yet. Run it from a clone.
@@ -403,7 +411,7 @@ git clone https://github.com/unusdon/cleanyourphone.git
 cd cleanyourphone
 pnpm install
 pnpm typecheck          # builds every package
-pnpm test               # 281 tests, no phone required
+pnpm test               # 301 tests, no phone required
 pnpm test:coverage      # enforces the coverage floor
 pnpm validate:catalog   # the catalogue gate CI runs
 ```
@@ -428,18 +436,29 @@ download its binary, and it is listed in `onlyBuiltDependencies` in
 install fails partway, clear `~/Library/Caches/electron` (or the equivalent) and
 reinstall; a partial download leaves a corrupt binary.
 
-### The end-to-end test
+### The end-to-end tests
 
 ```bash
 pnpm --filter @cleanyourphone/desktop smoke
 ```
 
-This boots real Electron, running the real main process, against a stub adb that
-answers from the captured device fixtures. It then reads the rendered window and
-checks that the plan appeared, that the blocked browser is shown as blocked with
-a reason, that exactly the advert and tracking entries are pre-ticked, that no
-package name is visible anywhere, and that a rehearsal completes. On Linux it
-needs a virtual display (`xvfb-run`).
+Boots real Electron, running the real main process, against a stub adb that
+answers from the captured device fixtures. It reads the rendered window and
+checks that the plan appeared, that the blocked browser is shown as blocked
+with a reason, that exactly the advert and tracking entries are pre-ticked,
+that no package name is visible anywhere, and that a rehearsal completes. On
+Linux it needs a virtual display (`xvfb-run`).
+
+```bash
+pnpm --filter @cleanyourphone/desktop smoke:packaged "path/to/Clean Your Phone.app"
+```
+
+Verifies a *built* app rather than the source tree, by watching which adb
+commands it issues. This exists because the test above structurally cannot
+catch packaging mistakes: in a source tree every file is present whether or not
+the packager was told to ship it. Leaving one out produced a window that
+loaded, exposed its bridge, and then silently never progressed — which is
+exactly what this catches.
 
 ---
 

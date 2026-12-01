@@ -1,0 +1,138 @@
+name: Release
+
+# Builds installers from a tagged commit and attaches them to a draft release.
+# The release is left as a draft on purpose: a human decides when it is public.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to build (must already exist)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build for ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify before shipping anything
+        run: |
+          pnpm typecheck
+          pnpm validate:catalog
+          pnpm test:coverage
+
+      - name: Build the app
+        run: pnpm --filter @cleanyourphone/desktop build
+
+      - name: Package (macOS, signed and notarised)
+        if: matrix.os == 'macos-latest'
+        working-directory: apps/desktop
+        env:
+          # Developer ID certificate, base64 of the .p12, and its password.
+          CSC_LINK: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
+          CSC_KEY_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          # Notarisation via notarytool.
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          # Sign and notarise only when the credentials are actually present,
+          # so a fork without secrets still produces a working unsigned build
+          # instead of a failed job.
+          if [ -n "$CSC_LINK" ] && [ -n "$APPLE_ID" ]; then
+            echo "Signing and notarising."
+            pnpm exec electron-builder --mac --publish never -c.mac.notarize=true
+          else
+            echo "No Apple credentials in this environment: building unsigned."
+            CSC_IDENTITY_AUTO_DISCOVERY=false pnpm exec electron-builder --mac --publish never
+          fi
+
+      - name: Verify the packaged macOS app actually works
+        if: matrix.os == 'macos-latest'
+        working-directory: apps/desktop
+        # The in-tree smoke test cannot catch packaging mistakes, because in a
+        # source tree every file exists whether or not the packager ships it.
+        # This launches the built bundle against the stub device and checks it
+        # reaches the point of reading the phone.
+        run: pnpm smoke:packaged "release/mac-universal/Clean Your Phone.app"
+
+      - name: Package (Windows)
+        if: matrix.os == 'windows-latest'
+        working-directory: apps/desktop
+        run: pnpm exec electron-builder --win --publish never
+
+      - name: Package (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: apps/desktop
+        run: pnpm exec electron-builder --linux --publish never
+
+      - name: Checksums
+        shell: bash
+        working-directory: apps/desktop/release
+        run: |
+          # A published checksum is the only way someone can tell our build
+          # from someone else's.
+          find . -maxdepth 1 -type f \
+            \( -name '*.dmg' -o -name '*.zip' -o -name '*.exe' -o -name '*.AppImage' -o -name '*.deb' \) \
+            -exec shasum -a 256 {} \; | tee SHA256SUMS-${{ matrix.os }}.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.os }}
+          path: |
+            apps/desktop/release/*.dmg
+            apps/desktop/release/*.zip
+            apps/desktop/release/*.exe
+            apps/desktop/release/*.AppImage
+            apps/desktop/release/*.deb
+            apps/desktop/release/SHA256SUMS-*.txt
+          if-no-files-found: error
+
+  draft:
+    name: Draft the release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create a draft release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          files: artifacts/**
+          generate_release_notes: true
+          body: |
+            See CHANGELOG.md for what changed.
+
+            **Verify what you downloaded.** Checksums for every file are in the
+            `SHA256SUMS-*.txt` assets below.
+
+            On Windows, SmartScreen will warn that the publisher is unknown:
+            these builds are not signed with a Windows certificate yet. Choose
+            "More info" then "Run anyway", or build from source.

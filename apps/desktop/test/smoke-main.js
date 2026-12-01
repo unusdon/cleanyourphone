@@ -10,9 +10,11 @@
  * finished evaluating, and nothing at all is printed.
  */
 import { app, BrowserWindow } from 'electron';
-// Static import, so the real main process registers its own `whenReady` handler
-// before ours and has created the window by the time we look for it.
-import '../dist/main/index.js';
+// Static import of the bundle that actually ships, so this test exercises the
+// packaged artefact rather than a parallel build of the same source. The real
+// main process registers its own `whenReady` handler before ours and has
+// created the window by the time we look for it.
+import '../dist/main-bundle.cjs';
 
 const failures = [];
 const log = (line) => process.stdout.write(`${line}\n`);

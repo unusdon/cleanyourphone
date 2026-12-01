@@ -33,14 +33,24 @@ import {
 import { IPC, type ConnectionState, type RunRequest, type UndoRequest, type UndoResult } from '../shared/ipc.ts';
 
 /**
+ * `__dirname` exists because the main process always runs as the bundled
+ * CommonJS file. It is declared rather than imported so the TypeScript source
+ * stays honest about where the value comes from.
+ */
+declare const __dirname: string | undefined;
+
+/**
  * The application root — the directory holding our package.json.
  *
- * Electron resolves this correctly in development, from an unpacked build and
- * from inside an asar archive. It replaces `import.meta.url`, which is empty
- * once the main process is bundled to CommonJS and would silently resolve
- * every path to the wrong place.
+ * Derived from the bundle's own location (`<app>/dist`) rather than from
+ * `app.getAppPath()`. getAppPath follows however Electron was launched: given
+ * a script path it returns that script's directory, so running
+ * `electron test/smoke-main.js` resolved every path under `test/` and the
+ * window loaded nothing at all. The bundle's location is correct in
+ * development, from an unpacked build, and from inside an asar archive.
  */
 function appRoot(): string {
+  if (typeof __dirname === 'string') return join(__dirname, '..');
   return app.getAppPath();
 }
 
