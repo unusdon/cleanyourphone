@@ -69,9 +69,13 @@ jobs:
         # permissions keeps the sandbox enabled, so the test runs in the same
         # configuration a user gets. Passing --no-sandbox would be easier and
         # would mean testing something we do not ship.
+        working-directory: apps/desktop
         run: |
-          SANDBOX=$(find node_modules/.pnpm -path '*electron*' -name chrome-sandbox | head -1)
-          test -n "$SANDBOX" || { echo "chrome-sandbox not found"; exit 1; }
+          # Ask Node where Electron actually is. pnpm links packages through
+          # symlinks that `find` will not descend into without -L, and the
+          # store layout is not something to hard-code.
+          SANDBOX="$(node -p "require('node:path').join(require('node:path').dirname(require('electron')), 'chrome-sandbox')")"
+          test -f "$SANDBOX" || { echo "chrome-sandbox not found at $SANDBOX"; exit 1; }
           sudo chown root:root "$SANDBOX"
           sudo chmod 4755 "$SANDBOX"
           echo "fixed $SANDBOX"
