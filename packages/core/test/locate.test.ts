@@ -1,4 +1,4 @@
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -103,14 +103,25 @@ describe('the copy we ship ourselves', () => {
   });
 
   it('resolves to a binary that is actually there', () => {
-    const adb = join(dir, 'adb');
+    // This one touches the filesystem, so it has to describe the host's own
+    // platform: joining a Windows temp path with POSIX rules would build a
+    // path that is correct in form and points nowhere.
+    const host = process.platform;
+    const name = host === 'win32' ? 'adb.exe' : 'adb';
+    const adb = join(dir, name);
     writeFileSync(adb, '#!/bin/sh\nexit 0\n');
-    chmodSync(adb, 0o755);
-    expect(resolveAdbPath(ctx('linux', {}, dir))).toBe(adb);
+    if (host !== 'win32') chmodSync(adb, 0o755);
+    expect(resolveAdbPath({ ...ctx(host, {}, dir), os: host })).toBe(adb);
   });
 
-  it('falls through to the system when our own copy is absent', () => {
-    expect(() => resolveAdbPath(ctx('linux', {}, join(dir, 'missing')))).toThrow(AdbNotFoundError);
+  it('does not offer our own copy when it is not there', () => {
+    // Deliberately not asserting that resolution throws: the search also looks
+    // in standard system locations, and whether a CI runner happens to have an
+    // adb installed is not something this test should depend on.
+    const missing = join(dir, 'missing');
+    const paths = candidatePaths(ctx('linux', {}, missing));
+    expect(paths[0]).toBe(join(missing, 'adb'));
+    expect(existsSync(paths[0] as string)).toBe(false);
   });
 });
 

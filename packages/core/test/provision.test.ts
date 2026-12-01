@@ -99,7 +99,9 @@ describe('first run', () => {
     expect(readFileSync(path, 'utf8')).toBe('binary');
   });
 
-  it('makes adb executable', async () => {
+  // chmod is a no-op on Windows, where executability comes from the file
+  // extension rather than a mode bit.
+  it.skipIf(process.platform === 'win32')('makes adb executable', async () => {
     const zip = pinArchive('linux', { 'platform-tools/adb': 'binary' });
     const path = await provisionAdb({ dir, platform: 'linux', fetchImpl: respondWith(zip) });
     expect(statSync(path).mode & 0o111).toBeGreaterThan(0);
