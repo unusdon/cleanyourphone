@@ -4,9 +4,24 @@ import { fileURLToPath } from 'node:url';
 import type { CatalogEntry, CatalogFile } from './types.ts';
 import type { ProtectedList } from './validate.ts';
 
-/** Absolute path to the shipped `data/` directory. */
+/**
+ * Absolute path to the shipped `data/` directory.
+ *
+ * This resolves relative to this module's own location, which only works when
+ * the package is loaded as a real file. Bundlers that emit CommonJS leave
+ * `import.meta.url` empty, and silently resolving to the wrong directory would
+ * surface much later as a baffling "catalogue is empty". Fail here instead,
+ * and tell the caller what to do.
+ */
 export function dataDir(): string {
-  return join(dirname(fileURLToPath(import.meta.url)), '..', 'data');
+  const url = import.meta.url as string | undefined;
+  if (!url) {
+    throw new Error(
+      'Cannot locate the catalogue data directory: this build has no module path. ' +
+        'Pass an explicit root to loadCatalog(), for example the directory you ship the data in.',
+    );
+  }
+  return join(dirname(fileURLToPath(url)), '..', 'data');
 }
 
 function readJson<T>(path: string): T {

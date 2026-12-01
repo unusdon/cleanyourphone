@@ -6,8 +6,7 @@
  */
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { loadCatalog } from '@cleanyourphone/catalog';
 import {
   AdbClient,
@@ -33,7 +32,28 @@ import {
 } from '@cleanyourphone/core';
 import { IPC, type ConnectionState, type RunRequest, type UndoRequest, type UndoResult } from '../shared/ipc.ts';
 
-const here = dirname(fileURLToPath(import.meta.url));
+/**
+ * The application root — the directory holding our package.json.
+ *
+ * Electron resolves this correctly in development, from an unpacked build and
+ * from inside an asar archive. It replaces `import.meta.url`, which is empty
+ * once the main process is bundled to CommonJS and would silently resolve
+ * every path to the wrong place.
+ */
+function appRoot(): string {
+  return app.getAppPath();
+}
+
+/**
+ * The package catalogue's data directory. Shipped beside the application as a
+ * resource rather than inside the bundle, so it stays readable and auditable
+ * in an installed copy.
+ */
+function catalogDataDir(): string {
+  return app.isPackaged
+    ? join(process.resourcesPath, 'catalog-data')
+    : join(appRoot(), '..', '..', 'packages', 'catalog', 'data');
+}
 
 /** Where journals, restore points and logs live. */
 function stateDir(): string {
@@ -208,7 +228,11 @@ async function inventoryFor(serial: string): Promise<Inventory> {
 }
 
 async function loadPlan(serial: string, includeUnknown: boolean): Promise<Plan> {
-  return buildPlan({ inventory: await inventoryFor(serial), catalog: loadCatalog(), includeUnknown });
+  return buildPlan({
+    inventory: await inventoryFor(serial),
+    catalog: loadCatalog(catalogDataDir()),
+    includeUnknown,
+  });
 }
 
 async function performRun(request: RunRequest, window: BrowserWindow | null): Promise<RunResult> {
@@ -216,7 +240,7 @@ async function performRun(request: RunRequest, window: BrowserWindow | null): Pr
   const result = await run({
     client: await clientFor(request.serial),
     inventory,
-    catalog: loadCatalog(),
+    catalog: loadCatalog(catalogDataDir()),
     selection: request.packageIds,
     stateDir: stateDir(),
     serial: request.serial,
@@ -307,7 +331,7 @@ function registerHandlers(getWindow: () => BrowserWindow | null): void {
 function appVersion(): string {
   try {
     const manifest = JSON.parse(
-      readFileSync(join(here, '..', '..', 'package.json'), 'utf8'),
+      readFileSync(join(appRoot(), 'package.json'), 'utf8'),
     ) as { version?: string };
     if (manifest.version) return manifest.version;
   } catch {
@@ -326,7 +350,7 @@ function createWindow(): BrowserWindow {
     backgroundColor: '#11131a',
     show: false,
     webPreferences: {
-      preload: join(here, '..', 'preload', 'preload.cjs'),
+      preload: join(appRoot(), 'dist', 'preload', 'preload.cjs'),
       // The window renders only our own local files and needs no platform
       // access whatsoever, so it gets none.
       contextIsolation: true,
@@ -347,7 +371,7 @@ function createWindow(): BrowserWindow {
   });
   window.webContents.on('will-navigate', (event) => event.preventDefault());
 
-  void window.loadFile(join(here, '..', 'renderer', 'index.html'));
+  void window.loadFile(join(appRoot(), 'dist', 'renderer', 'index.html'));
   return window;
 }
 
