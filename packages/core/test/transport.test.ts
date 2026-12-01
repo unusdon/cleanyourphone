@@ -41,7 +41,16 @@ function stubAdb(script: { sh: string; cmd: string }): string {
   return path;
 }
 
-describe('ProcessTransport against a real child process', () => {
+/**
+ * These spawn a real child process, which needs a real executable.
+ *
+ * Node refuses to execFile a .cmd or .bat on Windows without `shell: true`
+ * (the fix for CVE-2024-27980), and enabling a shell in ProcessTransport would
+ * reintroduce exactly the command-injection risk this project avoids. A real
+ * Windows install runs adb.exe, which execFile handles natively, so the
+ * production path is fine and only this stand-in cannot be built there.
+ */
+describe.skipIf(isWindows)('ProcessTransport against a real child process', () => {
   it('returns stdout and a zero exit code', async () => {
     const adbPath = stubAdb({ sh: 'echo "List of devices attached"', cmd: 'echo List of devices attached' });
     const result = await new ProcessTransport({ adbPath }).exec(['devices']);

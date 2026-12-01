@@ -1,6 +1,6 @@
 import { chmodSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   AdbNotFoundError,
@@ -118,9 +118,12 @@ describe('the copy we ship ourselves', () => {
     // Deliberately not asserting that resolution throws: the search also looks
     // in standard system locations, and whether a CI runner happens to have an
     // adb installed is not something this test should depend on.
+    // The context describes Linux, so the expectation has to be built with
+    // POSIX rules too: using the host's join on a Windows runner compares a
+    // backslash path against the forward-slash one the code correctly built.
     const missing = join(dir, 'missing');
     const paths = candidatePaths(ctx('linux', {}, missing));
-    expect(paths[0]).toBe(join(missing, 'adb'));
+    expect(paths[0]).toBe(posix.join(missing, 'adb'));
     expect(existsSync(paths[0] as string)).toBe(false);
   });
 });

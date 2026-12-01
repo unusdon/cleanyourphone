@@ -46,7 +46,15 @@ jobs:
         # anyone has actually checked on real hardware.
         run: pnpm docs:check
 
-      - name: Test with coverage
+      - name: Test
+        run: pnpm test
+
+      - name: Enforce the coverage floor
+        # On one platform only. A few tests that spawn real child processes
+        # cannot run on Windows, so coverage there is legitimately lower, and a
+        # threshold that varies by operating system is a threshold nobody
+        # trusts.
+        if: matrix.os == 'ubuntu-latest'
         run: pnpm test:coverage
 
   desktop:
@@ -74,7 +82,10 @@ jobs:
           # Ask Node where Electron actually is. pnpm links packages through
           # symlinks that `find` will not descend into without -L, and the
           # store layout is not something to hard-code.
-          SANDBOX="$(node -p "require('node:path').join(require('node:path').dirname(require('electron')), 'chrome-sandbox')")"
+          # tail -1 because requiring electron prints "Downloading Electron
+          # binary..." to stdout when it fetches the binary lazily, which would
+          # otherwise end up inside the path.
+          SANDBOX="$(node -p "require('node:path').join(require('node:path').dirname(require('electron')), 'chrome-sandbox')" | tail -1)"
           test -f "$SANDBOX" || { echo "chrome-sandbox not found at $SANDBOX"; exit 1; }
           sudo chown root:root "$SANDBOX"
           sudo chmod 4755 "$SANDBOX"
