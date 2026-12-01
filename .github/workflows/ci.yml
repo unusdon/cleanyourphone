@@ -21,7 +21,12 @@ jobs:
       matrix:
         # The engine shells out to adb, so the path handling has to hold on all
         # three desktop platforms, not just the maintainer's.
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # macos-15 rather than macos-latest: the free runner pools for public
+        # repositories are allocated separately per label, and macos-latest
+        # repeatedly failed to be assigned a machine at all — the job sat for
+        # the full fifteen minutes GitHub allows and was cancelled with zero
+        # steps run. Pinning also means the image does not change underneath us.
+        os: [ubuntu-latest, macos-15, windows-latest]
     steps:
       - uses: actions/checkout@v7
 
