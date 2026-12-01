@@ -1,0 +1,51 @@
+# Changelog
+
+All notable changes to this project are recorded here. This project follows
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+The catalogue has its own compatibility promise: `schemaVersion` in each data
+file is bumped only in a major release, and the tool refuses to read a
+`schemaVersion` it does not understand rather than guessing.
+
+## [Unreleased]
+
+### Added
+
+- **Safety guard layer.** Every removal is judged before it happens, against
+  both the catalogue and the live device. Refusals cannot be overridden by any
+  flag or setting. The device always wins over the catalogue: a package the
+  catalogue calls safe is still refused if the phone reports it with a system
+  uid or a critical shared user id.
+- **Protected list.** 42 packages and 8 patterns that are never touched, each
+  with a plain-English reason the interface can show. Includes government
+  emergency alert delivery, refused on safety-of-life grounds.
+- **Journaled transactions.** Every run writes an append-only journal, flushed
+  before each change reaches the phone. An interrupted run can be replayed to
+  determine exactly which packages were removed, which were in flight and which
+  were never touched.
+- **Restore points.** A full package inventory is written to disk and flushed
+  *before* the first change. Undo works from the restore point alone and needs
+  no journal.
+- **Health-checked automatic rollback.** The phone is checked periodically
+  during a run, not only at the end. If it stops answering, or if something we
+  never remove has vanished, everything is put back automatically rather than
+  offered as a choice.
+- **Package catalogue** with 50 entries across Samsung, Xiaomi, Google and
+  universal third-party preinstalls. Every entry carries plain-English text,
+  a risk tier, a stated consequence, cited evidence and an honest verification
+  status.
+- **Catalogue validator**, run in CI, which rejects an entry whose label or
+  summary contains a package name, whose non-safe tier has no stated
+  consequence, which cites no evidence, or which claims a device test without
+  naming the device and date.
+- **Command line interface** with `doctor`, `list`, `clean`, `undo` and `runs`,
+  a `--dry-run` that journals a full run and changes nothing, and machine-
+  readable `--json` output.
+
+### Notes on this release
+
+Nothing in the catalogue is marked `device-tested` except where it genuinely
+was: one entry, verified on a Pixel 3a emulator running Android 13. Everything
+else ships as `community-reported` and is labelled as such in the interface.
+Contributions from real hardware are the single most useful thing this project
+can receive.

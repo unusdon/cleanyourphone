@@ -1,0 +1,21 @@
+{
+  "name": "@cleanyourphone/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Clean Your Phone desktop app \u2014 plug in a phone, remove the junk, undo it any time.",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "main": "dist/main/index.js",
+  "scripts": {
+    "build": "tsc --build && node scripts/copy-static.js",
+    "start": "electron .",
+    "smoke": "electron test/smoke-main.js"
+  },
+  "dependencies": {
+    "@cleanyourphone/catalog": "workspace:*",
+    "@cleanyourphone/core": "workspace:*"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0"
+  }
+}

@@ -1,0 +1,57 @@
+name: Add or correct a package
+description: Tell us about something on your phone we describe wrongly, or do not describe at all.
+title: "pkg: "
+labels: [catalogue]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is the most useful kind of issue you can open. The catalogue is the
+        whole product, and it only gets better from people with real phones.
+
+        **Never send us a package list from a phone you do not own.**
+  - type: input
+    id: phone
+    attributes:
+      label: Phone
+      description: Manufacturer and model as it appears in Settings.
+      placeholder: Samsung Galaxy A54
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android version and skin
+      placeholder: Android 14, One UI 6.1
+    validations:
+      required: true
+  - type: textarea
+    id: packages
+    attributes:
+      label: Package names
+      description: Output of `cleanyourphone list --all --json`, or just the names.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened when you removed it
+      description: >
+        Did anything stop working? Did the phone restart? Did you have to undo
+        it? "I removed it and nothing changed" is a useful answer, and so is
+        "it broke my camera".
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Nothing was lost
+        - A named feature stopped working
+        - The phone became unstable
+        - The phone would not start up
+        - I have not removed it, I am only reporting it exists
+    validations:
+      required: true

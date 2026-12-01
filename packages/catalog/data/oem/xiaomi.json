@@ -1,0 +1,210 @@
+{
+  "source": "xiaomi",
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "com.miui.msa.global",
+      "label": "Xiaomi ad service",
+      "publisher": "Xiaomi",
+      "summary": "The advertising service behind the ads that appear inside Xiaomi's own apps, in folders and during installs.",
+      "category": "ads",
+      "tier": "safe",
+      "appliesTo": { "oems": ["xiaomi"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "aliases": ["com.miui.systemAdSolution", "com.xiaomi.ad.mediation.msa"],
+      "evidence": [
+        { "kind": "oem-docs", "note": "Shipped as MSA, Xiaomi's 'Mi Advertising Service', and presented with an opt-out in settings — which establishes that the system functions without it.", "date": "2026-12-01" },
+        { "kind": "community-report", "url": "https://github.com/MuntashirAkon/android-debloat-list", "note": "The single most commonly removed Xiaomi package in public lists, with no instability reports attached.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.miui.systemAdSolution",
+      "label": "Xiaomi system ad delivery",
+      "publisher": "Xiaomi",
+      "summary": "Places ads into system screens such as the file manager, security scan results and app folders.",
+      "category": "ads",
+      "tier": "safe",
+      "appliesTo": { "oems": ["xiaomi"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Ad delivery component. Host apps continue to function with the ad slots simply empty.", "date": "2026-12-01" },
+        { "kind": "community-report", "url": "https://github.com/MuntashirAkon/android-debloat-list", "note": "Classified as advertising infrastructure in public lists.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.miui.analytics",
+      "label": "Xiaomi analytics and tracking",
+      "publisher": "Xiaomi",
+      "summary": "Collects usage data from across the phone and sends it to Xiaomi.",
+      "category": "tracking",
+      "tier": "safe",
+      "appliesTo": { "oems": ["xiaomi"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Telemetry collector with no user-facing surface and no system dependants.", "date": "2026-12-01" },
+        { "kind": "community-report", "url": "https://github.com/MuntashirAkon/android-debloat-list", "note": "Long-standing removable telemetry entry in public lists.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.xiaomi.mipicks",
+      "label": "GetApps store",
+      "publisher": "Xiaomi",
+      "summary": "Xiaomi's app store, a frequent source of promotional notifications and recommended-app ads.",
+      "category": "ads",
+      "tier": "safe",
+      "appliesTo": { "oems": ["xiaomi"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "A secondary store. The Play Store remains the update channel for installed apps, so unlike Samsung's Galaxy Store this is not a first-party update path on global ROMs.", "date": "2026-12-01" },
+        { "kind": "community-report", "url": "https://github.com/MuntashirAkon/android-debloat-list", "note": "Commonly removed on global ROMs with no reported instability.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.miui.newhome",
+      "label": "Xiaomi news feed",
+      "publisher": "Xiaomi",
+      "summary": "The sponsored news feed on the home screen and lock screen.",
+      "category": "ads",
+      "tier": "safe",
+      "appliesTo": { "oems": ["xiaomi"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Standalone feed provider; the home screen simply loses the panel.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.miui.hybrid",
+      "label": "Quick Apps",
+      "publisher": "Xiaomi",
+      "summary": "Runs mini-apps without installing them, and is a common source of unexpected ads and notifications.",
+      "category": "ads",
+      "tier": "safe",
+      "appliesTo": { "oems": ["xiaomi"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Self-contained mini-app runtime with no system dependants.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" },
+      "breaks": ["com.miui.hybrid.accessory"]
+    },
+    {
+      "id": "com.xiaomi.joyose",
+      "label": "Joyose game and telemetry service",
+      "publisher": "Xiaomi",
+      "summary": "Tunes performance for games and reports telemetry to Xiaomi.",
+      "category": "tracking",
+      "tier": "caution",
+      "consequence": "Per-game performance tuning stops being applied. Some games may run less smoothly or use more battery.",
+      "appliesTo": { "oems": ["xiaomi"], "androidMin": 10 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Mixes telemetry with real performance tuning, so removal has a genuine functional trade-off rather than being pure gain.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.miui.cleanmaster",
+      "label": "Xiaomi storage cleaner",
+      "publisher": "Xiaomi",
+      "summary": "The 'clean up storage' tool inside Security, which also shows ads and recommendations.",
+      "category": "ads",
+      "tier": "safe",
+      "appliesTo": { "oems": ["xiaomi"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Optional module inside the Security app. Security itself is protected and continues to work; only the cleaner page disappears.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.miui.player",
+      "label": "Mi Music",
+      "publisher": "Xiaomi",
+      "summary": "Xiaomi's music player, which pushes a paid streaming subscription.",
+      "category": "preinstalled-app",
+      "tier": "safe",
+      "appliesTo": { "oems": ["xiaomi"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Replaceable media app. Removal leaves audio files playable by any other player.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.miui.video",
+      "label": "Mi Video",
+      "publisher": "Xiaomi",
+      "summary": "Xiaomi's video app, which shows sponsored content and streaming promotions.",
+      "category": "preinstalled-app",
+      "tier": "safe",
+      "appliesTo": { "oems": ["xiaomi"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Replaceable media app with no system dependants.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.mi.globalbrowser",
+      "label": "Mi Browser",
+      "publisher": "Xiaomi",
+      "summary": "Xiaomi's browser, which shows a sponsored content feed on its home page.",
+      "category": "preinstalled-app",
+      "tier": "safe",
+      "appliesTo": { "oems": ["xiaomi"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Removable where another browser is present. The guard layer blocks removal if it is the only browser on the device.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.miui.cloudservice",
+      "label": "Mi Cloud",
+      "publisher": "Xiaomi",
+      "summary": "Xiaomi's cloud sync and backup.",
+      "category": "oem-service",
+      "tier": "caution",
+      "consequence": "Mi Cloud sync and backup stop. Anything stored only in Mi Cloud will no longer sync to this phone — check it is backed up elsewhere first.",
+      "appliesTo": { "oems": ["xiaomi"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Carries a data-loss consequence rather than a feature loss, so it is never preselected.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.miui.bugreport",
+      "label": "Xiaomi feedback reporter",
+      "publisher": "Xiaomi",
+      "summary": "Collects logs and sends problem reports to Xiaomi.",
+      "category": "tracking",
+      "tier": "safe",
+      "appliesTo": { "oems": ["xiaomi"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Diagnostic reporting tool with no system dependants.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.xiaomi.glgm",
+      "label": "Xiaomi Games",
+      "publisher": "Xiaomi",
+      "summary": "A games portal that shows promoted titles and advertising.",
+      "category": "ads",
+      "tier": "safe",
+      "appliesTo": { "oems": ["xiaomi"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Standalone games portal with no system dependants.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "@cleanyourphone/catalog",
+  "version": "0.1.0",
+  "description": "Package catalog: plain-English descriptions, enforceable safety tiers and per-entry provenance for Android preinstalled software.",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "data", "schema"],
+  "scripts": {
+    "build": "tsc --build",
+    "validate": "node --experimental-strip-types src/validate.cli.ts"
+  }
+}

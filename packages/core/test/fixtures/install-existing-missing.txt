@@ -1,0 +1,1 @@
+android.content.pm.PackageManager$NameNotFoundException: Package com.does.not.exist doesn't exist

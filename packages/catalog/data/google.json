@@ -1,0 +1,200 @@
+{
+  "source": "google",
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "com.google.android.partnersetup",
+      "label": "Preinstall attribution reporting",
+      "publisher": "Google",
+      "summary": "Reports which apps came preinstalled on your phone so the companies involved can be credited and paid.",
+      "category": "tracking",
+      "tier": "safe",
+      "appliesTo": { "oems": ["*"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Exists to attribute preinstall deals commercially. It has no user-facing surface and nothing on the phone reads from it.", "date": "2026-12-01" },
+        { "kind": "community-report", "url": "https://github.com/MuntashirAkon/android-debloat-list", "note": "Long-standing removable entry in public lists with no instability attached.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.google.android.feedback",
+      "label": "Google crash and feedback reporting",
+      "publisher": "Google",
+      "summary": "Collects crash reports and feedback from Google apps and sends them to Google.",
+      "category": "tracking",
+      "tier": "safe",
+      "appliesTo": { "oems": ["*"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Diagnostic reporting only. Apps continue to run; they simply stop sending reports.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.google.android.onetimeinitializer",
+      "label": "First-setup helper",
+      "publisher": "Google",
+      "summary": "Runs once when the phone is first set up and does nothing afterwards.",
+      "category": "oem-service",
+      "tier": "safe",
+      "appliesTo": { "oems": ["*"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "A one-shot helper that has already done its job on any phone that is in use. Nothing calls it again.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.google.android.printservice.recommendation",
+      "label": "Printer suggestions",
+      "publisher": "Google",
+      "summary": "Suggests printer apps to install when it notices a printer on your network.",
+      "category": "preinstalled-app",
+      "tier": "safe",
+      "appliesTo": { "oems": ["*"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Suggestion service only. Printing itself is handled elsewhere and continues to work.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.google.android.apps.docs",
+      "label": "Google Docs",
+      "publisher": "Google",
+      "summary": "Google's document editor, preinstalled on most phones.",
+      "category": "preinstalled-app",
+      "tier": "safe",
+      "appliesTo": { "oems": ["*"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "device-test", "note": "Removed and restored on the Android 13 reference device during development; the removal was reversible with no side effects observed.", "date": "2026-12-01" }
+      ],
+      "verification": {
+        "status": "device-tested",
+        "devices": [
+          { "model": "Pixel 3a emulator", "modelCode": "sdk_gphone64_arm64", "android": 13, "result": "clean", "date": "2026-12-01" }
+        ]
+      }
+    },
+    {
+      "id": "com.google.android.youtube",
+      "label": "YouTube",
+      "publisher": "Google",
+      "summary": "The YouTube app, preinstalled on most phones.",
+      "category": "preinstalled-app",
+      "tier": "safe",
+      "appliesTo": { "oems": ["*"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "An ordinary app. Links to videos will open in a browser instead once it is gone.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.google.android.apps.youtube.music",
+      "label": "YouTube Music",
+      "publisher": "Google",
+      "summary": "Google's music streaming app, preinstalled on most phones.",
+      "category": "preinstalled-app",
+      "tier": "safe",
+      "appliesTo": { "oems": ["*"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "An ordinary app with no system dependants.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.google.android.gm",
+      "label": "Gmail",
+      "publisher": "Google",
+      "summary": "Google's email app, and usually the only one set up on the phone.",
+      "category": "preinstalled-app",
+      "tier": "caution",
+      "consequence": "You lose the app you read email in. Set up another email app first, or you will have no way to read your mail on this phone.",
+      "appliesTo": { "oems": ["*"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Removable, but on most phones it is the only configured mail client, which makes the loss significant rather than cosmetic.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.google.android.apps.messaging",
+      "label": "Messages",
+      "publisher": "Google",
+      "summary": "The app that sends and receives text messages.",
+      "category": "preinstalled-app",
+      "tier": "caution",
+      "consequence": "You will not be able to send or receive text messages until you install another messaging app and set it as the default. Verification codes sent by SMS would not reach you.",
+      "appliesTo": { "oems": ["*"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Usually the default SMS handler. Removal silently stops text messages arriving, which is a consequence that must be stated in full.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.google.android.apps.photos",
+      "label": "Google Photos",
+      "publisher": "Google",
+      "summary": "Google's photo gallery and cloud backup.",
+      "category": "preinstalled-app",
+      "tier": "caution",
+      "consequence": "Photo backup to your Google account stops. Photos already backed up stay in your account, but this phone will no longer upload new ones, and on many phones this is also the gallery app.",
+      "appliesTo": { "oems": ["*"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Carries a backup consequence that an owner may not discover for months, so it is never preselected.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.google.android.apps.wellbeing",
+      "label": "Digital Wellbeing",
+      "publisher": "Google",
+      "summary": "Screen-time tracking, app timers and parental controls.",
+      "category": "oem-service",
+      "tier": "caution",
+      "consequence": "Screen-time limits, bedtime mode and any parental controls set up through Digital Wellbeing stop working.",
+      "appliesTo": { "oems": ["*"], "androidMin": 10 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Removal disables parental controls, which must be stated rather than discovered.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.google.android.apps.restore",
+      "label": "Phone transfer helper",
+      "publisher": "Google",
+      "summary": "Copies your data across when you move to a new phone, and does nothing the rest of the time.",
+      "category": "oem-service",
+      "tier": "caution",
+      "consequence": "Transferring data from this phone to a new one using Google's built-in transfer may not work until you reinstall it.",
+      "appliesTo": { "oems": ["*"], "androidMin": 10 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Dormant except during device migration, so the cost of removal only appears at the worst possible moment.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.android.chrome",
+      "label": "Chrome browser",
+      "publisher": "Google",
+      "summary": "Google's web browser.",
+      "category": "preinstalled-app",
+      "tier": "caution",
+      "consequence": "Links stop opening unless another browser is installed. This tool refuses to remove it outright when it is the only browser on the phone.",
+      "appliesTo": { "oems": ["*"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Removable where a second browser exists; the guard layer blocks it where it is the only one, which was confirmed against the Android 13 reference device.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    }
+  ]
+}

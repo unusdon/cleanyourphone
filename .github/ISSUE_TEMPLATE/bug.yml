@@ -1,0 +1,63 @@
+name: Something went wrong
+description: The tool misbehaved, crashed, or did something you did not expect.
+title: "bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If your phone is currently in a bad state, try this first:
+
+        ```
+        cleanyourphone undo
+        ```
+
+        Then tell us what happened.
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: Xiaomi Redmi Note 13, Android 14 (HyperOS 1.0)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Which version of Clean Your Phone
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected instead
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Connected the phone
+        2. Clicked Clean my phone
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Run log
+      description: >
+        Logs are stored next to your restore points and contain no personal
+        data — package names, timestamps and results only. On macOS:
+        `~/Library/Application Support/CleanYourPhone/logs/`. On Windows:
+        `%APPDATA%\CleanYourPhone\logs\`. On Linux:
+        `~/.local/state/cleanyourphone/logs/`.
+      render: json
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you submit
+      options:
+        - label: This is a phone I own.
+          required: true

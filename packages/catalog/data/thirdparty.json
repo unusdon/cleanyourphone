@@ -1,0 +1,120 @@
+{
+  "source": "thirdparty",
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "com.facebook.katana",
+      "label": "Facebook (came with the phone)",
+      "publisher": "Meta",
+      "summary": "The Facebook app, preinstalled by the manufacturer whether or not you use it.",
+      "category": "preinstalled-app",
+      "tier": "safe",
+      "appliesTo": { "oems": ["*"] },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "An ordinary user app that happens to be preinstalled. Reinstallable from the Play Store at any time.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.facebook.system",
+      "label": "Facebook background installer",
+      "publisher": "Meta",
+      "summary": "Runs in the background to install and update Facebook apps outside the Play Store, even if Facebook itself is removed.",
+      "category": "tracking",
+      "tier": "safe",
+      "appliesTo": { "oems": ["*"] },
+      "removal": "uninstall-user",
+      "aliases": ["com.facebook.appmanager", "com.facebook.services"],
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Silent installer and update channel. Removing it is the part that actually stops Facebook software returning after the app is uninstalled.", "date": "2026-12-01" },
+        { "kind": "community-report", "url": "https://github.com/MuntashirAkon/android-debloat-list", "note": "Documented across public lists as a preinstall-persistence component.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.facebook.appmanager",
+      "label": "Facebook app manager",
+      "publisher": "Meta",
+      "summary": "The companion service that keeps preinstalled Facebook software up to date in the background.",
+      "category": "tracking",
+      "tier": "safe",
+      "appliesTo": { "oems": ["*"] },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Paired with the background installer; removed together or Facebook software reappears.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.facebook.services",
+      "label": "Facebook background services",
+      "publisher": "Meta",
+      "summary": "Background support services for preinstalled Facebook software.",
+      "category": "tracking",
+      "tier": "safe",
+      "appliesTo": { "oems": ["*"] },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Support service with no user-facing surface.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.netflix.partner.activation",
+      "label": "Netflix preinstall activator",
+      "publisher": "Netflix",
+      "summary": "A stub whose only job is to register the phone for a Netflix promotional offer.",
+      "category": "preinstalled-app",
+      "tier": "safe",
+      "appliesTo": { "oems": ["*"] },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Activation stub only. The Netflix app itself, if installed, is unaffected.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.amazon.appmanager",
+      "label": "Amazon preinstall installer",
+      "publisher": "Amazon",
+      "summary": "Installs Amazon apps in the background as part of a manufacturer deal.",
+      "category": "preinstalled-app",
+      "tier": "safe",
+      "appliesTo": { "oems": ["*"] },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Background installer with no user-facing surface.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.linkedin.android",
+      "label": "LinkedIn (came with the phone)",
+      "publisher": "Microsoft",
+      "summary": "The LinkedIn app, preinstalled by the manufacturer.",
+      "category": "preinstalled-app",
+      "tier": "safe",
+      "appliesTo": { "oems": ["*"] },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Ordinary user app, reinstallable from the Play Store.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.booking",
+      "label": "Booking.com (came with the phone)",
+      "publisher": "Booking.com",
+      "summary": "The Booking.com app, preinstalled by the manufacturer.",
+      "category": "preinstalled-app",
+      "tier": "safe",
+      "appliesTo": { "oems": ["*"] },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Ordinary user app, reinstallable from the Play Store.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    }
+  ]
+}

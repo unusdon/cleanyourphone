@@ -1,0 +1,226 @@
+{
+  "source": "samsung",
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "com.samsung.android.app.spage",
+      "label": "Samsung Free news feed",
+      "publisher": "Samsung",
+      "summary": "The sponsored news and video page that opens when you swipe right on the home screen.",
+      "category": "ads",
+      "tier": "safe",
+      "appliesTo": { "oems": ["samsung"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Standalone home-screen panel provider. Nothing in One UI's launcher requires it; the panel is simply absent once removed.", "date": "2026-12-01" },
+        { "kind": "community-report", "url": "https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation", "note": "Long-standing entry in public One UI debloat lists with no instability reports attached.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.samsung.android.rubin.app",
+      "label": "Samsung usage profiling",
+      "publisher": "Samsung",
+      "summary": "Builds a profile of how you use the phone to personalise suggestions and advertising.",
+      "category": "tracking",
+      "tier": "safe",
+      "appliesTo": { "oems": ["samsung"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "oem-docs", "note": "Shipped as 'Customization Service' and presented by Samsung as optional, with an in-settings opt-out, which establishes that One UI functions without it.", "date": "2026-12-01" },
+        { "kind": "community-report", "url": "https://github.com/MuntashirAkon/android-debloat-list", "note": "Consistently classified as a removable personalisation/telemetry service in public lists.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.samsung.android.bixby.agent",
+      "label": "Bixby voice assistant",
+      "publisher": "Samsung",
+      "summary": "Samsung's voice assistant.",
+      "category": "assistant",
+      "tier": "caution",
+      "consequence": "The side-button voice assistant stops working. Holding the side button will open the power menu instead.",
+      "appliesTo": { "oems": ["samsung"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Removal changes side-button behaviour, which is a visible change to a control the owner uses daily — hence caution rather than safe.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" },
+      "breaks": ["com.samsung.android.bixby.wakeup", "com.samsung.android.visionintelligence"]
+    },
+    {
+      "id": "com.samsung.android.bixby.wakeup",
+      "label": "\"Hi Bixby\" listening service",
+      "publisher": "Samsung",
+      "summary": "Keeps the microphone listening for the Bixby wake phrase.",
+      "category": "assistant",
+      "tier": "safe",
+      "appliesTo": { "oems": ["samsung"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Wake-word listener only. Bixby itself remains launchable by button or icon after removal.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.samsung.android.visionintelligence",
+      "label": "Bixby Vision camera overlay",
+      "publisher": "Samsung",
+      "summary": "The camera mode that tries to identify objects, text and products.",
+      "category": "oem-service",
+      "tier": "safe",
+      "appliesTo": { "oems": ["samsung"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Optional camera mode. The Samsung camera app loses the Bixby Vision entry and otherwise behaves normally.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.samsung.android.app.tips",
+      "label": "Samsung tips and promotions",
+      "publisher": "Samsung",
+      "summary": "Sends tip notifications and promotional suggestions about Samsung features and services.",
+      "category": "ads",
+      "tier": "safe",
+      "appliesTo": { "oems": ["samsung"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Notification-only helper app with no system dependants.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.sec.android.daemonapp",
+      "label": "Samsung Weather",
+      "publisher": "Samsung",
+      "summary": "The weather app and widget, which also serves sponsored content in some regions.",
+      "category": "preinstalled-app",
+      "tier": "caution",
+      "consequence": "The weather widget disappears from the home and lock screens, and weather stops showing in the calendar and clock.",
+      "appliesTo": { "oems": ["samsung"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Supplies weather data to several One UI surfaces, so removal has visible knock-on effects beyond the app itself.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.samsung.android.game.gos",
+      "label": "Game Optimizing Service",
+      "publisher": "Samsung",
+      "summary": "Throttles performance in games and reports gameplay telemetry.",
+      "category": "oem-service",
+      "tier": "caution",
+      "consequence": "Per-game performance profiles stop being applied. Some games may run hotter and use more battery.",
+      "appliesTo": { "oems": ["samsung"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "community-report", "url": "https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation", "note": "Widely removed to stop game throttling; public lists report the device remains stable, with thermal behaviour as the trade-off.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.samsung.android.game.gamehome",
+      "label": "Game Launcher",
+      "publisher": "Samsung",
+      "summary": "A separate folder that collects your games and shows game promotions.",
+      "category": "preinstalled-app",
+      "tier": "safe",
+      "appliesTo": { "oems": ["samsung"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Games remain installed and launchable from the app drawer; only the grouping folder disappears.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.samsung.android.scloud",
+      "label": "Samsung Cloud backup",
+      "publisher": "Samsung",
+      "summary": "Samsung's own cloud sync and backup, separate from Google's.",
+      "category": "oem-service",
+      "tier": "caution",
+      "consequence": "Samsung Cloud backups and sync stop. Anything already backed up only to Samsung Cloud will no longer sync to this phone — check it is backed up elsewhere first.",
+      "appliesTo": { "oems": ["samsung"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Removal risks the owner losing access to data they may only hold in Samsung Cloud, which is a data-loss consequence rather than a feature loss.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.sec.android.app.samsungapps",
+      "label": "Galaxy Store",
+      "publisher": "Samsung",
+      "summary": "Samsung's app store, which also pushes promotional notifications.",
+      "category": "oem-service",
+      "tier": "expert",
+      "consequence": "Samsung's own apps and some system components stop receiving updates through the Galaxy Store, including security updates for Samsung apps. Watch faces and themes bought here become unavailable.",
+      "appliesTo": { "oems": ["samsung"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Acts as the update channel for first-party Samsung software, so removal has a security-update consequence that a non-technical owner will not anticipate.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.samsung.android.service.peoplestripe",
+      "label": "Contacts sharing strip",
+      "publisher": "Samsung",
+      "summary": "The row of contact suggestions that appears in the share sheet.",
+      "category": "oem-service",
+      "tier": "safe",
+      "appliesTo": { "oems": ["samsung"], "androidMin": 9 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Share-sheet decoration only; sharing continues to work with the standard app list.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.samsung.android.mdx",
+      "label": "Link to Windows",
+      "publisher": "Samsung",
+      "summary": "Connects the phone to a Windows PC for messages, calls and screen mirroring.",
+      "category": "oem-service",
+      "tier": "caution",
+      "consequence": "Link to Windows / Phone Link stops working. If you use your phone's messages on a Windows PC, that connection ends.",
+      "appliesTo": { "oems": ["samsung"], "androidMin": 10 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Removal ends a feature some owners rely on daily, so it is never preselected despite being safe to remove.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.samsung.android.forest",
+      "label": "Digital Wellbeing",
+      "publisher": "Samsung",
+      "summary": "Screen-time tracking and parental controls.",
+      "category": "oem-service",
+      "tier": "caution",
+      "consequence": "Screen-time reports, app timers, bedtime mode and any parental controls set up through Digital Wellbeing stop working.",
+      "appliesTo": { "oems": ["samsung"], "androidMin": 10 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Removal disables parental controls, which is a consequence that must be stated loudly rather than buried.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    },
+    {
+      "id": "com.samsung.android.arzone",
+      "label": "AR Zone",
+      "publisher": "Samsung",
+      "summary": "Augmented-reality camera effects, AR emoji and doodles.",
+      "category": "preinstalled-app",
+      "tier": "safe",
+      "appliesTo": { "oems": ["samsung"], "androidMin": 10 },
+      "removal": "uninstall-user",
+      "evidence": [
+        { "kind": "maintainer-analysis", "note": "Self-contained camera extra. The camera app loses the AR Zone entry and is otherwise unaffected.", "date": "2026-12-01" }
+      ],
+      "verification": { "status": "community-reported" }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Bundled platform-tools (downloaded at build time, never committed)
+vendor/platform-tools/
+
+# Test & coverage
+coverage/
+.vitest/
+
+# Runtime state written by the app during development
+.cleanyourphone/
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Claude session artifacts — never commit
+.claude/
+CLAUDE.md
+claude-session*
+claude-chat*
+claude-prompt*
+**/transcripts/

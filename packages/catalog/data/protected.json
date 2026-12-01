@@ -1,0 +1,209 @@
+{
+  "source": "protected",
+  "schemaVersion": 1,
+  "note": "Packages this tool refuses to touch under any setting. Not a recommendation list \u2014 a hard floor. The guard layer rejects any plan containing these before a single adb command runs, and no CLI flag or UI toggle can override them. Each entry states why, so the UI can explain the refusal instead of silently hiding the package.",
+  "packages": [
+    {
+      "id": "android",
+      "reason": "The Android framework itself. Removal makes the device unbootable."
+    },
+    {
+      "id": "com.android.systemui",
+      "reason": "Draws the status bar, navigation and lock screen. Removal leaves a black screen with no way to interact with the phone."
+    },
+    {
+      "id": "com.android.settings",
+      "reason": "The Settings app. Removal leaves no way to change any system setting, including undoing this tool's work."
+    },
+    {
+      "id": "com.android.phone",
+      "reason": "Core telephony. Removal ends calls, mobile data and SIM support, including emergency calls."
+    },
+    {
+      "id": "com.android.server.telecom",
+      "reason": "Call routing service. Removal ends all calling, including emergency calls."
+    },
+    {
+      "id": "com.android.shell",
+      "reason": "This tool talks to your phone through this. Removing it would cut the connection part-way through and leave no way to undo anything."
+    },
+    {
+      "id": "com.android.packageinstaller",
+      "reason": "Installs and uninstalls apps. Removal makes restoring anything impossible."
+    },
+    {
+      "id": "com.google.android.packageinstaller",
+      "reason": "Google's package installer. Removal makes restoring anything impossible."
+    },
+    {
+      "id": "com.android.permissioncontroller",
+      "reason": "Grants and revokes app permissions. Removal breaks every permission prompt on the device."
+    },
+    {
+      "id": "com.google.android.permissioncontroller",
+      "reason": "Grants and revokes app permissions. Removal breaks every permission prompt on the device."
+    },
+    {
+      "id": "com.android.providers.settings",
+      "reason": "Stores all system settings. Removal wipes device configuration and commonly bootloops."
+    },
+    {
+      "id": "com.android.providers.media",
+      "reason": "Indexes photos, video and audio. Removal breaks the gallery, camera storage and every file picker."
+    },
+    {
+      "id": "com.android.providers.contacts",
+      "reason": "Stores contacts and call history. Removal deletes the address book."
+    },
+    {
+      "id": "com.android.providers.telephony",
+      "reason": "Stores SMS, MMS and carrier configuration. Removal destroys message history and mobile data settings."
+    },
+    {
+      "id": "com.android.providers.downloads",
+      "reason": "Handles all downloads. Removal breaks browsers, updates and attachments."
+    },
+    {
+      "id": "com.android.externalstorage",
+      "reason": "Mounts internal and SD storage. Removal makes files unreachable to every app."
+    },
+    {
+      "id": "com.android.documentsui",
+      "reason": "The system file picker. Removal breaks attaching, opening and saving files in every app."
+    },
+    {
+      "id": "com.android.keychain",
+      "reason": "Stores certificates and credentials. Removal breaks VPNs, Wi-Fi enterprise auth and banking apps."
+    },
+    {
+      "id": "com.android.cellbroadcastreceiver",
+      "reason": "Delivers government emergency and disaster alerts. Removal is a safety-of-life risk and is refused on those grounds alone."
+    },
+    {
+      "id": "com.google.android.cellbroadcastreceiver",
+      "reason": "Delivers government emergency and disaster alerts. Removal is a safety-of-life risk and is refused on those grounds alone."
+    },
+    {
+      "id": "com.android.cellbroadcastservice",
+      "reason": "Backend for government emergency alerts. Removal is a safety-of-life risk."
+    },
+    {
+      "id": "com.android.emergency",
+      "reason": "Emergency information and emergency dialling. Removal is a safety-of-life risk."
+    },
+    {
+      "id": "com.android.se",
+      "reason": "This holds the phone's built-in SIM and its most protected credentials. Removing it can stop the phone connecting to a mobile network."
+    },
+    {
+      "id": "com.android.carrierconfig",
+      "reason": "Per-carrier network configuration. Removal commonly ends mobile data and MMS."
+    },
+    {
+      "id": "com.android.networkstack",
+      "reason": "This is the plumbing every network connection runs through. Removing it would leave the phone with no mobile data and no Wi-Fi."
+    },
+    {
+      "id": "com.android.networkstack.tethering",
+      "reason": "This is part of the phone's networking. On many phones, removing it ends mobile data and Wi-Fi completely."
+    },
+    {
+      "id": "com.android.wifi.resources",
+      "reason": "This holds the phone's Wi-Fi configuration. Removing it would stop the phone connecting to any Wi-Fi network."
+    },
+    {
+      "id": "com.android.bluetooth",
+      "reason": "This runs Bluetooth. Removing it stops headphones, car audio and watches working, and stops some phones starting up."
+    },
+    {
+      "id": "com.google.android.gms",
+      "reason": "Google Play services. Nearly every installed app depends on it; removal causes constant crashes and is not what a non-technical user is asking for."
+    },
+    {
+      "id": "com.google.android.gsf",
+      "reason": "Google services framework, the account and sync backbone. Removal breaks sign-in across all Google apps."
+    },
+    {
+      "id": "com.android.vending",
+      "reason": "The Play Store. Removal leaves a non-technical user with no way to install or update anything, including fixing this tool's work."
+    },
+    {
+      "id": "com.android.inputmethod.latin",
+      "reason": "The system keyboard. Removal can leave the phone with no way to type, which is unrecoverable without a computer."
+    },
+    {
+      "id": "com.google.android.inputmethod.latin",
+      "reason": "Gboard, usually the only keyboard present. Removal can leave the phone with no way to type."
+    },
+    {
+      "id": "com.sec.android.app.launcher",
+      "reason": "The Samsung home screen. Removal leaves no home screen and no app drawer on devices with no alternative launcher."
+    },
+    {
+      "id": "com.miui.home",
+      "reason": "The Xiaomi home screen. Removal leaves no home screen and no app drawer on devices with no alternative launcher."
+    },
+    {
+      "id": "com.samsung.android.providers.contacts",
+      "reason": "Samsung's contacts store. Removal deletes the address book on One UI."
+    },
+    {
+      "id": "com.samsung.android.incallui",
+      "reason": "Samsung's in-call screen. Removal makes answering a call impossible on One UI."
+    },
+    {
+      "id": "com.samsung.android.dialer",
+      "reason": "Samsung's phone app. Removal ends dialling, including emergency calls, on One UI."
+    },
+    {
+      "id": "com.samsung.android.smartswitchassistant",
+      "reason": "Hooks deep into One UI setup and restore. Community reports associate removal with setup-wizard loops."
+    },
+    {
+      "id": "com.miui.securitycenter",
+      "reason": "Xiaomi's permission, autostart and app-management core. Removal bootloops HyperOS and MIUI devices."
+    },
+    {
+      "id": "com.lbe.security.miui",
+      "reason": "Xiaomi's permission broker. Removal breaks every permission prompt and commonly bootloops MIUI."
+    },
+    {
+      "id": "com.miui.packageinstaller",
+      "reason": "Xiaomi's package installer. Removal makes restoring anything impossible."
+    }
+  ],
+  "patterns": [
+    {
+      "pattern": "^android$",
+      "reason": "This is the operating system itself, not an app. Removing it would leave the phone unable to start at all."
+    },
+    {
+      "pattern": "\\.permissioncontroller$",
+      "reason": "Any permission controller variant. Removal breaks all permission prompts."
+    },
+    {
+      "pattern": "^com\\.android\\.providers\\.(settings|media|contacts|telephony|downloads)$",
+      "reason": "Core system data stores. Removal destroys user data or bootloops the device."
+    },
+    {
+      "pattern": "cellbroadcast",
+      "reason": "Government emergency alert delivery. Refused as a safety-of-life risk."
+    },
+    {
+      "pattern": "^com\\.android\\.(systemui|settings|shell|phone|keychain|externalstorage|documentsui)$",
+      "reason": "These are core parts of the phone's own interface, and a stock phone has nothing to replace them with. Removing any of them leaves the phone unusable."
+    },
+    {
+      "pattern": "telephony|telecom",
+      "reason": "Calling and mobile data plumbing. Removal can end emergency calling."
+    },
+    {
+      "pattern": "^com\\.android\\.networkstack",
+      "reason": "This is the plumbing every network connection runs through. Removing it would leave the phone with no mobile data and no Wi-Fi."
+    },
+    {
+      "pattern": "ims$|\\.ims\\.",
+      "reason": "This carries calls over mobile data and Wi-Fi. Removing it can stop calls connecting at all, including calls to emergency services."
+    }
+  ]
+}

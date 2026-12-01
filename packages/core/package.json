@@ -1,0 +1,20 @@
+{
+  "name": "@cleanyourphone/core",
+  "version": "0.1.0",
+  "description": "Device engine: adb transport, safety guards, journaled transactions, restore points and health-checked rollback.",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc --build"
+  },
+  "dependencies": {
+    "@cleanyourphone/catalog": "workspace:*"
+  }
+}

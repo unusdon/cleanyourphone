@@ -1,0 +1,444 @@
+# Clean Your Phone
+
+**Your phone came full of software you did not choose. This removes it, in plain
+English, without breaking anything — and puts it all back if you change your
+mind.**
+
+[![CI](https://github.com/unusdon/cleanyourphone/actions/workflows/ci.yml/badge.svg)](https://github.com/unusdon/cleanyourphone/actions/workflows/ci.yml)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-281%20passing-3ec28f)](packages)
+[![Coverage](https://img.shields.io/badge/coverage-99%25%20lines-3ec28f)](vitest.config.ts)
+[![Node](https://img.shields.io/badge/node-26.3.0-5fa04e?logo=node.js&logoColor=white)](.nvmrc)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white)](tsconfig.base.json)
+[![Electron](https://img.shields.io/badge/Electron-33-47848f?logo=electron&logoColor=white)](apps/desktop)
+[![Platforms](https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-informational)](#installing)
+[![No root required](https://img.shields.io/badge/root-not%20required-3ec28f)](#what-this-does-not-do)
+[![Reversible](https://img.shields.io/badge/every%20change-reversible-3ec28f)](#how-undo-works)
+[![Catalogue](https://img.shields.io/badge/catalogue-50%20entries-blue)](packages/catalog/data)
+[![Protected](https://img.shields.io/badge/protected%20packages-42-6b7383)](packages/catalog/data/protected.json)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
+
+---
+
+## Why this exists when other debloaters already do
+
+There are good debloaters already. Every one of them is built for enthusiasts:
+you install adb yourself, you read package names like
+`com.samsung.android.app.spage`, and you decide for yourself whether removing it
+will break your phone. If you know what a shared user id is, those tools are
+fine and you should use them.
+
+This one is for the person whose phone shows adverts in the settings app and who
+has no idea that is unusual. Three things follow from that:
+
+**It tells you what things are, not what they are called.** You see "Samsung
+Free news feed — the sponsored news and video page that opens when you swipe
+right on the home screen." You never see a package name. That is enforced by a
+test: a catalogue entry whose label contains a package name fails the build.
+
+**It refuses to do dangerous things rather than warning you about them.** The
+nearest equivalent tool's most-requested open issue is "add a safe removal
+list", and its own *Recommended* list has an open bug report for bootlooping a
+Samsung. Here, a removal that could stop your phone working is not a warning you
+can click past — it is refused, and no flag, setting or expert mode will change
+that. See [How it refuses](#how-it-refuses).
+
+**It assumes you will change your mind.** A restore point is written to disk
+*before* the first change, and undo works from that restore point alone. If the
+phone stops responding mid-run, everything goes back automatically without
+anyone being asked.
+
+---
+
+## What it does
+
+- Finds your phone over USB and reads what is installed
+- Groups it by **what it does to you** — adverts, tracking, apps you did not
+  choose — rather than by who made it
+- Pre-ticks **only adverts and tracking**. Anything you might actually use is
+  left for you to tick yourself, after reading one sentence about it
+- Tells you what you lose before you lose it, for anything with a consequence
+- Removes what you chose, one item at a time, journaling each step
+- Checks the phone is healthy as it goes and puts everything back if it is not
+- Lets you undo the whole thing later, even after restarting your computer
+
+Nothing is deleted. Removal uses Android's own per-user uninstall, which hides
+the app and keeps its files on the phone, which is what makes undo work.
+
+---
+
+## Installing
+
+### The desktop app (recommended, nothing else to install)
+
+Download the build for your computer from
+[Releases](https://github.com/unusdon/cleanyourphone/releases), open it, and
+plug in your phone. The app brings its own copy of adb; you do not install
+Android tools, a terminal, or anything else.
+
+| Platform | Supported |
+| --- | --- |
+| macOS 12+ (Apple silicon and Intel) | Yes |
+| Windows 10 and 11 (x64) | Yes |
+| Linux (x64, AppImage) | Yes |
+
+### The command line (if you prefer a terminal)
+
+```bash
+npm install -g @cleanyourphone/cli
+cleanyourphone doctor
+```
+
+The CLI looks for an existing `adb` rather than shipping one. If you do not have
+one, install [Android platform-tools](https://developer.android.com/studio/releases/platform-tools)
+or point us at a copy with `CLEANYOURPHONE_ADB`.
+
+---
+
+## Getting started
+
+### 1. Let the computer talk to your phone
+
+Android requires you to turn this on deliberately, which is a good thing. The
+menu is in a different place on every make of phone, so the app shows the right
+steps for yours. In short:
+
+1. Settings → About phone → tap **Build number** seven times
+2. Settings → Developer options → turn on **USB debugging**
+3. Plug the phone in and tap **Allow** on the prompt
+
+**Xiaomi, Redmi, POCO and vivo owners:** there is a second switch most guides
+never mention. In Developer options, also turn on **USB debugging (Security
+settings)**. Without it, removals appear to work and silently do nothing.
+
+### 2. Check the connection
+
+```bash
+cleanyourphone doctor
+```
+
+```
+Connection is working.
+
+  Phone:    Samsung SM-A546B
+  Android:  14 (API 34)
+  Maker:    samsung
+  Apps:     412 installed or retained
+  Profiles: 0 (Owner)
+```
+
+### 3. See what is there, and why
+
+```bash
+cleanyourphone list
+```
+
+```
+ADS AND PROMOTIONS
+  These put adverts and sponsored suggestions on your phone.
+  [x] Samsung Free news feed  (safe)
+        The sponsored news and video page that opens when you swipe right
+        on the home screen.
+
+APPS YOU DIDN'T CHOOSE
+  Apps the manufacturer installed for you. You can always reinstall them later.
+  [blocked] Chrome browser  (caution)
+        Blocked: This is the only web browser on the phone. Removing it would
+        leave links with nothing to open them, so this tool will not do it.
+```
+
+### 4. Rehearse, then do it
+
+```bash
+cleanyourphone clean --dry-run   # every check, zero changes
+cleanyourphone clean             # asks before it starts
+```
+
+### 5. Change your mind whenever
+
+```bash
+cleanyourphone undo
+```
+
+---
+
+## How it refuses
+
+Five independent gates sit between your choice and your phone. **Every one of
+them is final.** There is no `--force`, and there will not be one.
+
+| Gate | What it catches |
+| --- | --- |
+| **Protected list** | 42 named packages and 8 patterns that are never touched, each with a plain-English reason the app will show you. Includes government emergency alert delivery, refused on safety-of-life grounds alone. |
+| **System process check** | Anything the phone runs below Android's app boundary — the framework itself, telephony, settings storage. On a reference device that is 23 packages, caught by the phone's own report rather than by a list we maintain. |
+| **Shared identity check** | Anything sharing an identity with core system components. This is what catches System UI, which carries an ordinary app identity and would slip past the check above. Removing it is how phones get bricked. |
+| **Last-one-standing check** | Your only home screen, your only keyboard, your only browser. Removing any of them leaves an inexperienced owner with no way out. |
+| **Tier policy** | Entries needing judgement are shown unticked and require you to opt in explicitly after reading the consequence. |
+
+**The phone always outranks our catalogue.** If our data says a package is safe
+and your phone reports it as a system process, your phone wins and the removal
+is refused. Catalogue data can be stale or wrong for an unusual ROM; the
+device's own report of what it is running cannot.
+
+### Risk tiers
+
+| Tier | Means | Ticked for you? |
+| --- | --- | --- |
+| `safe` | Removing it loses only the named thing. Nothing depends on it, it is reversible, and no phone has been reported unstable without it. | Only if it is an advert or tracking |
+| `caution` | Removing it breaks a specific, named feature you would notice. The phone stays fine. | Never |
+| `expert` | Removal may have effects we cannot predict. | Never |
+| `protected` | Never removable by this tool, at any setting. | Never — shown so we can explain why |
+
+Note that `safe` is about breakage, not about preference. Removing YouTube breaks
+nothing, so it is `safe` — and it is still never ticked for you, because having
+it vanish would be an unpleasant surprise. The one-button path only ever ticks
+adverts and tracking.
+
+---
+
+## How undo works
+
+Android's `pm uninstall -k --user 0` removes an app **for one user** while
+keeping its files on the phone. Nothing is deleted, so
+`cmd package install-existing` brings it back exactly as it was. That is the
+entire mechanism, and it is why this tool can promise undo at all.
+
+Three things make it dependable:
+
+**The restore point is written first.** Before a single change reaches your
+phone, a full inventory is written to disk and flushed. A test asserts this
+ordering by inspecting the filesystem at the moment of the first removal — if
+that ordering ever broke, the build fails.
+
+**The journal survives the process dying.** Every step is appended to a journal
+and flushed before the action it describes. If the app is killed, the cable is
+pulled or the battery dies, the next launch replays the journal and knows which
+packages were removed, which were in flight, and which were never touched.
+
+**Rollback is automatic, not offered.** If the phone stops answering, or if
+something we never remove has vanished, everything goes back without anyone
+being asked. A phone that has stopped responding is what a bootloop looks like
+from this side of the cable, and that is not a moment to present someone with a
+dialog.
+
+### Where your restore points live
+
+| Platform | Location |
+| --- | --- |
+| macOS | `~/Library/Application Support/CleanYourPhone/` |
+| Windows | `%APPDATA%\CleanYourPhone\` |
+| Linux | `~/.local/state/cleanyourphone/` |
+
+Deliberately not a temporary directory. A restore point a reboot can delete is
+worse than no restore point, because you would believe you had one.
+
+---
+
+## Which phones are covered
+
+The catalogue has **50 entries** so far:
+
+| Source | Entries | Notes |
+| --- | --- | --- |
+| Samsung (One UI) | 15 | Samsung Free, usage profiling, Bixby, Game Optimizing Service, Samsung Cloud |
+| Xiaomi / Redmi / POCO | 14 | MSA advert service, analytics, GetApps, Quick Apps, news feed |
+| Google / Pixel / AOSP | 13 | Preinstall attribution, crash reporting, and the usual preinstalled apps |
+| Universal third-party | 8 | Facebook's preinstall suite, Netflix and Amazon activation stubs, LinkedIn |
+
+The tool works on **any** Android phone. On a make we have no catalogue for, you
+can still show everything on the phone — but we will not be able to tell you
+what any of it does, and nothing will be ticked for you. Adding your phone is
+[genuinely the most useful contribution](CONTRIBUTING.md) you can make.
+
+---
+
+## Honest limits
+
+Read this section. It is the part most tools leave out.
+
+**Most of the catalogue has not been tested on real hardware by us.** Of 50
+entries, exactly one carries a `device-tested` claim, verified on a Pixel 3a
+emulator running Android 13. Everything else is marked `community-reported`,
+based on public documentation and analysis of what each package does, and the
+interface says so. We have no Samsung or Xiaomi hardware to test on. A test
+enforces this honesty: a `device-tested` claim must name the model and date, and
+only devices a maintainer has actually used are permitted.
+
+**The safety guards are tested thoroughly; the catalogue's judgement calls are
+not.** The engine has 281 automated tests at 99% line coverage, and every parser
+runs against verbatim output captured from a real device. That means the refusal
+logic is reliable. It does not mean every tier we have assigned is the right
+call on your particular ROM.
+
+**It only removes software for one user profile.** If you have a work profile or
+a second user, run it for each. It does not touch other profiles' copies.
+
+**It cannot remove everything.** Some manufacturers refuse per-user uninstall
+for their own apps. Those will fail with a reason rather than silently doing
+nothing.
+
+**Removals can come back.** A system update, or a factory reset, restores
+everything. This is not a permanent modification, which is also why it is safe.
+
+**The desktop app is large.** It bundles a browser engine and a copy of adb.
+That is a real cost of being installable by someone who will not open a
+terminal, and we would rather be honest about the download size than ship
+something they cannot use.
+
+**The Xiaomi second switch is not something we can detect reliably.** If
+removals fail on a Xiaomi or vivo phone, the missing "USB debugging (Security
+settings)" toggle is the first thing to check.
+
+---
+
+## What this does not do
+
+- **It does not need root, and will not use it.** Root is not required, not
+  supported, and contributions adding it will be declined.
+- **It does not unlock, bypass or circumvent anything.** No bootloader
+  unlocking, no verified boot defeat, no FRP or MDM bypass. If you cannot
+  already unlock and authorise the phone yourself, this tool cannot help you.
+- **It is not for phones you do not own.** On a work phone, ask whoever manages
+  it first.
+- **It does not phone home.** No telemetry, no analytics, no network requests of
+  any kind at runtime. The app's content security policy forbids outbound
+  connections entirely.
+
+---
+
+## Configuration
+
+Everything is optional. There are no API keys and no accounts.
+
+| Variable | Used by | Default | What it does |
+| --- | --- | --- | --- |
+| `CLEANYOURPHONE_ADB` | both | the app's own copy, then the Android SDK, then standard locations | Absolute path to an `adb` binary. Always wins over everything else. |
+| `CLEANYOURPHONE_STATE_DIR` | both | per-platform, see above | Where journals, restore points and logs are written. |
+| `ANDROID_SDK_ROOT` / `ANDROID_HOME` | CLI | unset | Consulted for `platform-tools/adb` if `CLEANYOURPHONE_ADB` is not set. |
+| `XDG_STATE_HOME` | CLI, Linux | `~/.local/state` | Base for the state directory. |
+
+### CLI options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `--dry-run` | off | Runs every check and journals a full run, changing nothing. |
+| `--yes` / `-y` | off | Skips the confirmation prompt. |
+| `--allow <tier>` | `safe` | Highest tier the run may touch: `safe`, `caution` or `expert`. |
+| `--all` | off | Also shows packages we have no description for. Never ticked. |
+| `--run <id>` | newest | Which earlier run to undo. |
+| `--serial <serial>` | only device | Which phone, when more than one is connected. |
+| `--json` | off | Machine-readable output, for scripting a fleet. |
+| `--verbose` | off | Logs every adb command to stderr as well as the log file. |
+
+### Logs
+
+Structured, one JSON object per line, in `logs/` inside the state directory.
+They contain package names, timestamps, your phone's model and the result of
+each operation. They do not contain accounts, contacts, files, message content,
+or any identifier beyond the model and the adb serial. Attaching one to a bug
+report is safe and very helpful.
+
+---
+
+## Building from source
+
+```bash
+git clone https://github.com/unusdon/cleanyourphone.git
+cd cleanyourphone
+pnpm install
+pnpm typecheck          # builds every package
+pnpm test               # 281 tests, no phone required
+pnpm test:coverage      # enforces the coverage floor
+pnpm validate:catalog   # the catalogue gate CI runs
+```
+
+Node 26.3.0 is pinned in `.nvmrc`; pnpm 10 is pinned via `packageManager`.
+Lockfile is committed and CI installs with `--frozen-lockfile`.
+
+**You do not need an Android device to work on this.** The engine talks to a
+`Transport` interface, and a mock scripts exact adb responses, so the entire
+safety model is testable with nothing plugged in.
+
+### Running the desktop app in development
+
+```bash
+pnpm --filter @cleanyourphone/desktop build
+pnpm --filter @cleanyourphone/desktop start
+```
+
+pnpm 10 blocks dependency install scripts by default. Electron needs one to
+download its binary, and it is listed in `onlyBuiltDependencies` in
+`pnpm-workspace.yaml` — nothing else is permitted to run a script. If the first
+install fails partway, clear `~/Library/Caches/electron` (or the equivalent) and
+reinstall; a partial download leaves a corrupt binary.
+
+### The end-to-end test
+
+```bash
+pnpm --filter @cleanyourphone/desktop smoke
+```
+
+This boots real Electron, running the real main process, against a stub adb that
+answers from the captured device fixtures. It then reads the rendered window and
+checks that the plan appeared, that the blocked browser is shown as blocked with
+a reason, that exactly the advert and tracking entries are pre-ticked, that no
+package name is visible anywhere, and that a rehearsal completes. On Linux it
+needs a virtual display (`xvfb-run`).
+
+---
+
+## How it is put together
+
+Four packages, each with one job:
+
+**`@cleanyourphone/catalog`** is data and its validator, and knows nothing about
+devices. Plain-English descriptions, risk tiers, stated consequences, cited
+evidence, honest verification status, and the protected list.
+
+**`@cleanyourphone/core`** is the engine: an adb transport with a mock twin, a
+device inventory, the guard layer, journaled execution, restore points, health
+checks and rollback.
+
+**`@cleanyourphone/cli`** and **`@cleanyourphone/desktop`** are thin shells over
+the engine. The desktop window has no access to Node, the filesystem or the
+device; it sends a request over a sandboxed bridge and draws what comes back.
+
+The guard layer is the only thing that decides what may be attempted. A user's
+selection — from the window or the command line — is a request, not an
+instruction.
+
+---
+
+## Contributing
+
+The code is the easy part; the catalogue is the product. If you have a phone and
+five minutes, [telling us what is on it](CONTRIBUTING.md) is worth more than a
+pull request. You do not need to be a developer.
+
+Captured `adb` output from a phone with a manufacturer skin is especially
+valuable: every parser is tested against real device output forever after.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), and
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for how we behave.
+
+## Security
+
+Please report vulnerabilities privately. See [SECURITY.md](SECURITY.md).
+
+## Licence
+
+[GNU General Public License v3.0 or later](LICENSE).
+
+Copyleft is deliberate here. A tool that decides what is safe to remove from
+someone's phone should not be forkable into a closed product whose safety
+decisions nobody can inspect.
+
+## Thanks
+
+To the maintainers of the existing Android debloating projects, whose public
+package lists and issue trackers are the reason anyone knows what these packages
+do. In particular the
+[Universal Android Debloater Next Generation](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation)
+community and [`android-debloat-list`](https://github.com/MuntashirAkon/android-debloat-list).
+Every description in this catalogue was written from scratch, and their work is
+cited as corroboration in the entries it supports.

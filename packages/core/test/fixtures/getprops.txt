@@ -1,0 +1,6 @@
+Google
+google
+sdk_gphone64_arm64
+13
+33
+2022-06-05

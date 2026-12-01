@@ -1,0 +1,9 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+
+# pnpm 10 blocks package install scripts by default, which is the right default.
+# Electron is the one dependency here that genuinely needs one: its postinstall
+# downloads the platform binary. Nothing else is permitted to run a script.
+onlyBuiltDependencies:
+  - electron

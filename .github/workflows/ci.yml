@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The engine shells out to adb, so the path handling has to hold on all
+        # three desktop platforms, not just the maintainer's.
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck and build
+        run: pnpm typecheck
+
+      - name: Validate the package catalogue
+        run: pnpm validate:catalog
+
+      - name: Test with coverage
+        run: pnpm test:coverage
+
+  desktop:
+    name: Desktop app end-to-end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm typecheck && pnpm --filter @cleanyourphone/desktop build
+      - name: Boot the real app against a stub device and read the window
+        # Electron needs a display. The stub adb answers from the captured
+        # device fixtures, so this runs with no phone and changes nothing.
+        env:
+          CLEANYOURPHONE_ADB: ${{ github.workspace }}/apps/desktop/test/stub-adb.js
+          CLEANYOURPHONE_STATE_DIR: ${{ runner.temp }}/cyp-state
+        run: xvfb-run --auto-servernum pnpm --filter @cleanyourphone/desktop smoke
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Fail on a known vulnerability
+        run: pnpm audit --audit-level moderate
