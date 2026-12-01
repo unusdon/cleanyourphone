@@ -32,7 +32,7 @@ personal phone. The threats worth taking seriously:
 | A malicious catalogue entry naming a critical package | The guard layer refuses on the live device's own uid and shared-user id, which the catalogue cannot influence. The protected list cannot be overridden by any flag or setting. |
 | A tampered catalogue file shipped to users | Catalogue data is validated on every build and in CI; releases are built from a tagged commit by GitHub Actions. |
 | Command injection through a package name | Arguments are passed to `adb` as an argument vector, never through a shell. Package names from a device are never interpolated into a command string. |
-| A substituted `adb` binary | The desktop app uses its own bundled copy and records its checksum. The CLI resolves `adb` from `CLEANYOURPHONE_ADB`, then the Android SDK environment variables, then standard locations — in that order, so an explicit choice always wins. |
+| A substituted `adb` binary | The desktop app fetches adb from `dl.google.com` over HTTPS, pinned by version and byte length and verified against two independent checksums (Google's published SHA-1 and a SHA-256 of our own) before anything is written to disk. A mismatch aborts and installs nothing. Resolution order is `CLEANYOURPHONE_ADB`, then our fetched copy, then the Android SDK environment variables, then standard locations, so an explicit choice always wins. |
 | Logs leaking personal data | Logs contain package names, timestamps, device model and results. They do not contain accounts, contacts, files, message content or any device identifier beyond the model and adb serial. |
 
 ## What is explicitly out of scope

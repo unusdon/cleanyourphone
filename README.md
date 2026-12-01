@@ -84,8 +84,9 @@ the app and keeps its files on the phone, which is what makes undo work.
 > ```
 
 Once installers exist, this is the path for someone who will not open a
-terminal: download, open, plug in the phone. The app brings its own copy of
-adb, so there are no Android tools to install.
+terminal: download, open, plug in the phone. On first run the app fetches adb
+from Google automatically — you install no Android tools by hand, and we do not
+redistribute Google's. It needs an internet connection once, for that.
 
 | Platform | Engine supported | Installer published |
 | --- | --- | --- |
@@ -102,8 +103,9 @@ pnpm install && pnpm typecheck
 node packages/cli/dist/main.js doctor
 ```
 
-The CLI looks for an existing `adb` rather than shipping one. If you do not have
-one, install [Android platform-tools](https://developer.android.com/studio/releases/platform-tools)
+The CLI uses an `adb` already on your machine rather than fetching one. If you
+do not have one, install
+[Android platform-tools](https://developer.android.com/studio/releases/platform-tools)
 or point us at a copy with `CLEANYOURPHONE_ADB`.
 
 ---
@@ -209,6 +211,25 @@ adverts and tracking.
 
 ---
 
+## Where adb comes from
+
+The desktop app does not ship Google's `adb`. It downloads it on first run,
+from `dl.google.com`, pinned to platform-tools **r37.0.3** and checked against
+two independent checksums before a single file is written — the SHA-1 Google
+publishes in its own repository manifest, and a SHA-256 we computed from those
+same bytes. A mismatch aborts and installs nothing.
+
+This is a licensing decision as much as a technical one. `adb`'s source is
+Apache-2.0, but the prebuilt platform-tools bundle Google distributes carries
+the Android SDK License Agreement, whose plain text forbids redistribution. The
+open-source-components carve-out makes that ambiguous rather than clearly
+permitted, so we do not redistribute it. The owner's own computer fetches it
+from Google directly, and the owner still installs nothing by hand.
+
+If you already have an `adb`, it is used and nothing is downloaded.
+
+---
+
 ## How undo works
 
 Android's `pm uninstall -k --user 0` removes an app **for one user** while
@@ -293,10 +314,9 @@ nothing.
 **Removals can come back.** A system update, or a factory reset, restores
 everything. This is not a permanent modification, which is also why it is safe.
 
-**The desktop app is large.** It bundles a browser engine and a copy of adb.
-That is a real cost of being installable by someone who will not open a
-terminal, and we would rather be honest about the download size than ship
-something they cannot use.
+**The desktop app is large.** It bundles a browser engine, which is the real
+cost of being installable by someone who will not open a terminal. It needs the
+internet once more, on first run, to fetch adb from Google.
 
 **The Xiaomi second switch is not something we can detect reliably.** If
 removals fail on a Xiaomi or vivo phone, the missing "USB debugging (Security
@@ -348,7 +368,7 @@ Everything is optional. There are no API keys and no accounts.
 
 | Variable | Used by | Default | What it does |
 | --- | --- | --- | --- |
-| `CLEANYOURPHONE_ADB` | both | the app's own copy, then the Android SDK, then standard locations | Absolute path to an `adb` binary. Always wins over everything else. |
+| `CLEANYOURPHONE_ADB` | both | the app's own fetched copy, then the Android SDK, then standard locations | Absolute path to an `adb` binary. Always wins over everything else. |
 | `CLEANYOURPHONE_STATE_DIR` | both | per-platform, see above | Where journals, restore points and logs are written. |
 | `ANDROID_SDK_ROOT` / `ANDROID_HOME` | CLI | unset | Consulted for `platform-tools/adb` if `CLEANYOURPHONE_ADB` is not set. |
 | `XDG_STATE_HOME` | CLI, Linux | `~/.local/state` | Base for the state directory. |

@@ -5,7 +5,7 @@
  * those: it sends a request, receives plain data, and draws it.
  */
 import { app, BrowserWindow, ipcMain, shell } from 'electron';
-import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadCatalog } from '@cleanyourphone/catalog';
@@ -15,10 +15,13 @@ import {
   buildInventory,
   buildPlan,
   currentContext,
+  existingAdb,
   jsonLinesSink,
   listSnapshots,
   Logger,
   ProcessTransport,
+  provisionAdb,
+  ProvisionError,
   resolveAdbPath,
   restorePackages,
   run,
@@ -56,22 +59,66 @@ function buildLogger(): Logger {
 
 const logger = buildLogger();
 
+/** Where we keep the copy of adb we fetch from Google on first run. */
+function toolsDir(): string {
+  return join(app.getPath('userData'), 'tools');
+}
+
 /**
- * adb we ship ourselves, so an owner installs nothing. In a packaged build this
- * sits beside the application resources; in development it is absent and the
- * engine falls back to a system copy.
+ * The adb this run will use, resolved once and reused.
+ *
+ * Order matters: an explicit override always wins, then the copy we fetched
+ * ourselves (a known, pinned version), then any adb already on the machine
+ * (so we do not download sixteen megabytes onto a computer that has one), and
+ * only then do we fetch it. The owner never installs anything by hand in any
+ * of those branches.
  */
-function bundledAdbDir(): string | undefined {
-  const packaged = join(process.resourcesPath ?? '', 'platform-tools');
-  const local = join(here, '..', '..', 'vendor', 'platform-tools');
-  return app.isPackaged ? packaged : local;
+let adbPathPromise: Promise<string> | undefined;
+
+let activeWindow: BrowserWindow | null = null;
+
+function resolveAdb(): Promise<string> {
+  const window = activeWindow;
+  adbPathPromise ??= (async () => {
+    const override = process.env['CLEANYOURPHONE_ADB'];
+    if (override && existsSync(override)) return override;
+
+    const ours = existingAdb(toolsDir());
+    if (ours) return ours;
+
+    try {
+      return resolveAdbPath(currentContext());
+    } catch {
+      // Nothing on this machine. Fetch it, telling the window what is going on
+      // because this is the one step that can take a noticeable moment.
+      return provisionAdb({
+        dir: toolsDir(),
+        logger,
+        onProgress: (progress) => {
+          if (window && !window.isDestroyed()) {
+            window.webContents.send(IPC.progress, {
+              phase: 'preparing',
+              done: 0,
+              total: 1,
+              message: progress.message,
+            });
+          }
+        },
+      });
+    }
+  })();
+  return adbPathPromise;
 }
 
 /** Caches the inventory per device, so switching screens does not re-read the phone. */
 const inventories = new Map<string, Inventory>();
 
-function clientFor(serial?: string): AdbClient {
-  const adbPath = resolveAdbPath({ ...currentContext(), bundledDir: bundledAdbDir() });
+/** An adb client for a device, provisioning adb first if this is the first run. */
+async function clientFor(serial?: string): Promise<AdbClient> {
+  return clientWith(await resolveAdb(), serial);
+}
+
+function clientWith(adbPath: string, serial?: string): AdbClient {
   return new AdbClient(
     new ProcessTransport(serial === undefined ? { adbPath, logger } : { adbPath, serial, logger }),
     logger,
@@ -81,9 +128,9 @@ function clientFor(serial?: string): AdbClient {
 async function connect(): Promise<ConnectionState> {
   let client: AdbClient;
   try {
-    client = clientFor();
+    client = await clientFor();
   } catch (error) {
-    if (error instanceof AdbNotFoundError) {
+    if (error instanceof AdbNotFoundError || error instanceof ProvisionError) {
       return { kind: 'problem', problem: { kind: 'no-adb', message: error.message } };
     }
     throw error;
@@ -135,7 +182,7 @@ async function connect(): Promise<ConnectionState> {
   const chosen = ready[0];
   if (!chosen) return { kind: 'problem', problem: { kind: 'no-phone' } };
 
-  const inventory = await buildInventory(clientFor(chosen.serial), { logger });
+  const inventory = await buildInventory(await clientFor(chosen.serial), { logger });
   inventories.set(chosen.serial, inventory);
 
   return {
@@ -155,7 +202,7 @@ async function connect(): Promise<ConnectionState> {
 async function inventoryFor(serial: string): Promise<Inventory> {
   const cached = inventories.get(serial);
   if (cached) return cached;
-  const fresh = await buildInventory(clientFor(serial), { logger });
+  const fresh = await buildInventory(await clientFor(serial), { logger });
   inventories.set(serial, fresh);
   return fresh;
 }
@@ -167,7 +214,7 @@ async function loadPlan(serial: string, includeUnknown: boolean): Promise<Plan> 
 async function performRun(request: RunRequest, window: BrowserWindow | null): Promise<RunResult> {
   const inventory = await inventoryFor(request.serial);
   const result = await run({
-    client: clientFor(request.serial),
+    client: await clientFor(request.serial),
     inventory,
     catalog: loadCatalog(),
     selection: request.packageIds,
@@ -199,7 +246,7 @@ async function performUndo(request: UndoRequest): Promise<UndoResult> {
     return { restored: [], failed: [], alreadyComplete: true };
   }
 
-  const client = clientFor(request.serial);
+  const client = await clientFor(request.serial);
   const inventory = await buildInventory(client, { logger, user: target.user });
   inventories.set(request.serial, inventory);
 
@@ -222,6 +269,7 @@ async function performUndo(request: UndoRequest): Promise<UndoResult> {
 }
 
 function registerHandlers(getWindow: () => BrowserWindow | null): void {
+  activeWindow = getWindow();
   ipcMain.handle(IPC.connect, async (): Promise<ConnectionState> => {
     try {
       return await connect();
@@ -289,6 +337,7 @@ function createWindow(): BrowserWindow {
   });
 
   window.once('ready-to-show', () => window.show());
+  activeWindow = window;
 
   // Nothing in this application should ever navigate anywhere, and any link the
   // interface offers belongs in the owner's own browser.

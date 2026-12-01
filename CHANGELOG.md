@@ -42,6 +42,14 @@ file is bumped only in a major release, and the tool refuses to read a
   a `--dry-run` that journals a full run and changes nothing, and machine-
   readable `--json` output.
 
+- **First-run adb provisioning.** The desktop app fetches adb from Google on
+  first launch, pinned to platform-tools r37.0.3 and verified against both
+  Google's published SHA-1 and a SHA-256 of our own before anything is written.
+  We do not redistribute Google's prebuilt bundle, because its licence forbids
+  it; the owner's machine fetches it directly and the owner still installs
+  nothing by hand. An `adb` already on the machine is used instead, and nothing
+  is downloaded.
+
 ### Notes on this release
 
 Nothing in the catalogue is marked `device-tested` except where it genuinely

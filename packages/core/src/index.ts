@@ -20,6 +20,14 @@ export {
   MockTransport,
   ProcessTransport,
 } from './adb/transport.ts';
+export type { PlatformToolsArchive, ProvisionOptions, ProvisionProgress } from './adb/provision.ts';
+export {
+  existingAdb,
+  PLATFORM_TOOLS,
+  PLATFORM_TOOLS_VERSION,
+  ProvisionError,
+  provisionAdb,
+} from './adb/provision.ts';
 export type { LookupContext } from './adb/locate.ts';
 export { AdbNotFoundError, candidatePaths, currentContext, resolveAdbPath } from './adb/locate.ts';
 export type { Inventory, OemSlug } from './device/inventory.ts';

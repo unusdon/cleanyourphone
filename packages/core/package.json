@@ -10,11 +10,14 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc --build"
   },
   "dependencies": {
-    "@cleanyourphone/catalog": "workspace:*"
+    "@cleanyourphone/catalog": "workspace:*",
+    "fflate": "^0.8.2"
   }
 }
