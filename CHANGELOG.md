@@ -58,6 +58,15 @@ file is bumped only in a major release, and the tool refuses to read a
   launching the built bundle against a stub device and watching which adb
   commands it issues.
 
+- **A generated verification table.** How much of the catalogue anyone has
+  actually checked on hardware is computed from the data and published in the
+  README, and CI fails if the published table no longer matches. The project
+  cannot quietly overstate its own coverage.
+- **Signed build provenance on every released binary**, so a download can be
+  verified as having come from this repository's workflow. This is the
+  mitigation for Windows installers being unsigned; it does not remove the
+  SmartScreen warning, but it gives users something an attacker cannot forge.
+
 ### Fixed
 
 - The packaged app shipped without `dist/shared`, so the window loaded, exposed

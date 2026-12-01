@@ -2,7 +2,7 @@
   "name": "cleanyourphone-monorepo",
   "version": "0.1.0",
   "private": true,
-  "description": "Clean Your Phone — remove preinstalled bloatware, ads and tracking from an Android phone, safely and reversibly.",
+  "description": "Clean Your Phone \u2014 remove preinstalled bloatware, ads and tracking from an Android phone, safely and reversibly.",
   "license": "GPL-3.0-or-later",
   "engines": {
     "node": ">=22.0.0",
@@ -16,7 +16,9 @@
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --build --force",
     "lint": "eslint .",
-    "validate:catalog": "pnpm --filter @cleanyourphone/catalog validate"
+    "validate:catalog": "pnpm --filter @cleanyourphone/catalog validate",
+    "docs:status": "pnpm --filter @cleanyourphone/catalog status",
+    "docs:check": "pnpm --filter @cleanyourphone/catalog status -- --check"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

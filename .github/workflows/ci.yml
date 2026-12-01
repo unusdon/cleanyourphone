@@ -41,6 +41,11 @@ jobs:
       - name: Validate the package catalogue
         run: pnpm validate:catalog
 
+      - name: Check the published verification table is current
+        # Stops the project quietly overstating how much of its catalogue
+        # anyone has actually checked on real hardware.
+        run: pnpm docs:check
+
       - name: Test with coverage
         run: pnpm test:coverage
 

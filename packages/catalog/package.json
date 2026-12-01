@@ -10,9 +10,14 @@
       "import": "./dist/index.js"
     }
   },
-  "files": ["dist", "data", "schema"],
+  "files": [
+    "dist",
+    "data",
+    "schema"
+  ],
   "scripts": {
     "build": "tsc --build",
-    "validate": "node --experimental-strip-types src/validate.cli.ts"
+    "validate": "node --experimental-strip-types src/validate.cli.ts",
+    "status": "node --experimental-strip-types src/status.cli.ts"
   }
 }

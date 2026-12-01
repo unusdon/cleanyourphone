@@ -5,6 +5,13 @@ phone**. The code is the easy part. The catalogue — knowing that
 `com.samsung.android.app.spage` is the sponsored news panel and that removing it
 costs you nothing — is the part that cannot be written from a desk.
 
+To put a number on it: of the entries in the catalogue, exactly **one** has been
+run on real hardware by a maintainer. The
+[verification table in the README](../README.md#which-phones-are-covered-and-how-far-we-trust-our-own-data)
+is generated from the data and shows the split. Every entry you verify moves a
+row from "community-reported" to "checked on hardware", and that is the single
+thing holding this project back.
+
 You do not need to be a developer to help. The two sections below are for two
 different kinds of people.
 

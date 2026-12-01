@@ -13,6 +13,10 @@ on:
 
 permissions:
   contents: write
+  # Required to publish build provenance, which is how someone can verify an
+  # unsigned Windows installer really came from this repository's CI.
+  id-token: write
+  attestations: write
 
 jobs:
   build:
@@ -98,6 +102,15 @@ jobs:
             \( -name '*.dmg' -o -name '*.zip' -o -name '*.exe' -o -name '*.AppImage' -o -name '*.deb' \) \
             -exec shasum -a 256 {} \; | tee SHA256SUMS-${{ matrix.os }}.txt
 
+      - name: Attest where these binaries came from
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            apps/desktop/release/*.dmg
+            apps/desktop/release/*.exe
+            apps/desktop/release/*.AppImage
+            apps/desktop/release/*.deb
+
       - uses: actions/upload-artifact@v4
         with:
           name: installers-${{ matrix.os }}
@@ -133,6 +146,14 @@ jobs:
             **Verify what you downloaded.** Checksums for every file are in the
             `SHA256SUMS-*.txt` assets below.
 
-            On Windows, SmartScreen will warn that the publisher is unknown:
-            these builds are not signed with a Windows certificate yet. Choose
-            "More info" then "Run anyway", or build from source.
+            **Windows:** these builds are not signed with a Windows
+            certificate, so SmartScreen will say the publisher is unknown.
+            Every file here carries signed build provenance, so you can check
+            it came from this repository's CI before you run it:
+
+            ```
+            gh attestation verify <file> --repo unusdon/cleanyourphone
+            ```
+
+            **macOS:** signed with a Developer ID certificate and notarised by
+            Apple. It should open without any warning.
