@@ -6,11 +6,11 @@ mind.**
 
 [![CI](https://github.com/unusdon/cleanyourphone/actions/workflows/ci.yml/badge.svg)](https://github.com/unusdon/cleanyourphone/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-301%20passing-3ec28f)](packages)
+[![Tests](https://img.shields.io/badge/tests-337%20passing-3ec28f)](packages)
 [![Coverage](https://img.shields.io/badge/coverage-99%25%20lines-3ec28f)](vitest.config.ts)
 [![Node](https://img.shields.io/badge/node-26.3.0-5fa04e?logo=node.js&logoColor=white)](.nvmrc)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white)](tsconfig.base.json)
-[![Electron](https://img.shields.io/badge/Electron-33-47848f?logo=electron&logoColor=white)](apps/desktop)
+[![Electron](https://img.shields.io/badge/Electron-45-47848f?logo=electron&logoColor=white)](apps/desktop)
 [![Platforms](https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-informational)](#installing)
 [![Status](https://img.shields.io/badge/status-pre--release-e0a23c)](#what-is-not-finished)
 [![No root required](https://img.shields.io/badge/root-not%20required-3ec28f)](#what-this-does-not-do)
@@ -337,6 +337,24 @@ any amount of code.
 
 ---
 
+## When something goes wrong
+
+The finished screen has a **Something went wrong** button. It writes a report
+from that run — your phone model, Android version, which items were touched and
+what each one returned — copies it to your clipboard and opens a pre-filled
+issue.
+
+It is built to be safe to paste in public. It contains no adb serial number, no
+file paths, and nothing from inside your apps: no accounts, contacts, messages
+or files. The report says so at the bottom, so you can see what you are sending
+before you send it.
+
+This exists because the usual outcome of a tool misbehaving is that someone
+uninstalls it and says nothing, and we never find out. One click is a low
+enough bar that we might.
+
+---
+
 ## Honest limits
 
 Read this section. It is the part most tools leave out.
@@ -350,7 +368,7 @@ enforces this honesty: a `device-tested` claim must name the model and date, and
 only devices a maintainer has actually used are permitted.
 
 **The safety guards are tested thoroughly; the catalogue's judgement calls are
-not.** The engine has 301 automated tests at 98.5% line coverage, and every parser
+not.** The engine has 337 automated tests at 99% line coverage, and every parser
 runs against verbatim output captured from a real device. That means the refusal
 logic is reliable. It does not mean every tier we have assigned is the right
 call on your particular ROM.
@@ -466,7 +484,7 @@ git clone https://github.com/unusdon/cleanyourphone.git
 cd cleanyourphone
 pnpm install
 pnpm typecheck          # builds every package
-pnpm test               # 301 tests, no phone required
+pnpm test               # 337 tests, no phone required
 pnpm test:coverage      # enforces the coverage floor
 pnpm validate:catalog   # the catalogue gate CI runs
 ```

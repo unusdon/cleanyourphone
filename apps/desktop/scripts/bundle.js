@@ -19,8 +19,10 @@ const result = await build({
   outfile: join(root, 'dist/main-bundle.cjs'),
   bundle: true,
   platform: 'node',
-  // Must match the Node that Electron 33 embeds.
-  target: 'node20',
+  // Must match the Node that Electron embeds. Electron 45 ships Node 24;
+  // targeting lower just means esbuild transpiles syntax that would have run
+  // natively, and targeting higher ships syntax the runtime cannot parse.
+  target: 'node24',
   // CommonJS: Electron's ESM main support is still awkward, and a packaged app
   // has no reason to care which module system it was written in.
   format: 'cjs',

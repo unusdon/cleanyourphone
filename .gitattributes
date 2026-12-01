@@ -1,0 +1,19 @@
+# Normalise line endings.
+#
+# Without this, Windows checkouts get CRLF and any tool that compares generated
+# text against a committed file reports a spurious difference. That is exactly
+# how the verification-table check first failed in CI: the data was correct and
+# only the line endings differed.
+* text=auto eol=lf
+
+# Binary files, so git never tries to translate them.
+*.png binary
+*.icns binary
+*.ico binary
+*.dmg binary
+*.zip binary
+*.deb binary
+*.AppImage binary
+
+# Captured device output is compared byte for byte by the parser tests.
+packages/core/test/fixtures/** -text

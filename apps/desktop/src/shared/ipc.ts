@@ -41,6 +41,15 @@ export interface UndoRequest {
   runId?: string;
 }
 
+export interface ProblemReport {
+  /** Markdown, already copied to the clipboard by the time this returns. */
+  markdown: string;
+  /** Pre-filled issue URL for the project's bug template. */
+  url: string;
+  /** True when the report reached the clipboard. */
+  copied: boolean;
+}
+
 export interface UndoResult {
   restored: string[];
   failed: { packageId: string; reason: string }[];
@@ -55,6 +64,8 @@ export interface DesktopApi {
   run(request: RunRequest): Promise<RunResult>;
   undo(request: UndoRequest): Promise<UndoResult>;
   listRestorePoints(): Promise<Snapshot[]>;
+  /** Builds a problem report for a run and copies it to the clipboard. */
+  reportProblem(runId?: string): Promise<ProblemReport>;
   /** Subscribes to run progress. Returns an unsubscribe function. */
   onProgress(listener: (progress: Progress) => void): () => void;
   appVersion(): Promise<string>;
@@ -66,6 +77,7 @@ export const IPC = {
   run: 'cyp:run',
   undo: 'cyp:undo',
   listRestorePoints: 'cyp:list-restore-points',
+  reportProblem: 'cyp:report-problem',
   appVersion: 'cyp:app-version',
   progress: 'cyp:progress',
 } as const;

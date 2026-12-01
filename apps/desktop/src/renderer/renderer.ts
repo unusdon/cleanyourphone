@@ -450,6 +450,40 @@ function renderWorking(current: Extract<Screen, { kind: 'working' }>): Node {
   });
 }
 
+/**
+ * The button that turns a bad outcome into a bug report.
+ *
+ * Without it, someone whose phone misbehaves uninstalls the app and says
+ * nothing, and we never find out. The report is already written and already on
+ * the clipboard by the time the issue page opens.
+ */
+function reportProblemButton(runId: string): HTMLButtonElement {
+  const button = el('button', { text: 'Something went wrong' });
+  button.addEventListener('click', () => {
+    void (async () => {
+      button.disabled = true;
+      button.textContent = 'Preparing a report…';
+      try {
+        const report = await api.reportProblem(runId);
+        button.textContent = report.copied ? 'Copied — opening GitHub' : 'Opening GitHub';
+        window.open(report.url, '_blank');
+        if (!report.copied) {
+          // Never lose the report because the clipboard refused.
+          window.prompt('Copy this report into the issue:', report.markdown);
+        }
+      } catch {
+        button.textContent = 'Could not prepare a report';
+      } finally {
+        window.setTimeout(() => {
+          button.disabled = false;
+          button.textContent = 'Something went wrong';
+        }, 4000);
+      }
+    })();
+  });
+  return button;
+}
+
 function renderFinished(current: Extract<Screen, { kind: 'finished' }>): Node {
   const described = describeResult(current.result, current.plan);
   const mark = described.tone === 'good' ? '✓' : described.tone === 'mixed' ? '!' : '↩';
@@ -464,6 +498,7 @@ function renderFinished(current: Extract<Screen, { kind: 'finished' }>): Node {
   if (!current.result.dryRun && current.result.status !== 'rolled-back') {
     buttons.push(undoButton);
   }
+  buttons.push(reportProblemButton(current.result.runId));
 
   return el('section', {
     className: 'centred',

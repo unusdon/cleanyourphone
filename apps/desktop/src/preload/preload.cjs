@@ -16,6 +16,7 @@ const IPC = {
   run: 'cyp:run',
   undo: 'cyp:undo',
   listRestorePoints: 'cyp:list-restore-points',
+  reportProblem: 'cyp:report-problem',
   appVersion: 'cyp:app-version',
   progress: 'cyp:progress',
 };
@@ -26,6 +27,7 @@ contextBridge.exposeInMainWorld('cleanYourPhone', {
   run: (request) => ipcRenderer.invoke(IPC.run, request),
   undo: (request) => ipcRenderer.invoke(IPC.undo, request),
   listRestorePoints: () => ipcRenderer.invoke(IPC.listRestorePoints),
+  reportProblem: (runId) => ipcRenderer.invoke(IPC.reportProblem, runId),
   appVersion: () => ipcRenderer.invoke(IPC.appVersion),
   onProgress: (listener) => {
     const handler = (_event, progress) => listener(progress);

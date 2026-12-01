@@ -118,15 +118,17 @@ describe('the published table matches the catalogue', () => {
     // overstate how much of its data anyone has actually verified.
     const { readFileSync } = await import('node:fs');
     const { join } = await import('node:path');
-    const readme = readFileSync(
-      join(import.meta.dirname, '..', '..', '..', 'README.md'),
-      'utf8',
-    );
+    const readme = readFileSync(join(import.meta.dirname, '..', '..', '..', 'README.md'), 'utf8');
     const start = readme.indexOf('<!-- verification-status:start -->');
     const end = readme.indexOf('<!-- verification-status:end -->');
     expect(start, 'README is missing the generated-table markers').toBeGreaterThan(-1);
 
-    const published = readme.slice(start + '<!-- verification-status:start -->'.length, end).trim();
-    expect(published).toBe(renderCoverage(computeCoverage(loadCatalogFiles())).trim());
+    // Normalised, because a Windows checkout has CRLF and the generated block
+    // has LF; only the content is meant to be compared.
+    const normalise = (text: string) => text.replace(/\r\n/g, '\n').trim();
+    const published = readme.slice(start + '<!-- verification-status:start -->'.length, end);
+    expect(normalise(published)).toBe(
+      normalise(renderCoverage(computeCoverage(loadCatalogFiles()))),
+    );
   });
 });

@@ -4,7 +4,7 @@
  * Owns the device, the filesystem and the engine. The window owns none of
  * those: it sends a request, receives plain data, and draws it.
  */
-import { app, BrowserWindow, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, clipboard, ipcMain, shell } from 'electron';
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadCatalog } from '@cleanyourphone/catalog';
@@ -13,14 +13,18 @@ import {
   AdbNotFoundError,
   buildInventory,
   buildPlan,
+  buildReport,
   currentContext,
   existingAdb,
   jsonLinesSink,
+  issueUrl,
   listSnapshots,
   Logger,
+  journalPath,
   ProcessTransport,
   provisionAdb,
   ProvisionError,
+  readJournal,
   resolveAdbPath,
   restorePackages,
   run,
@@ -30,7 +34,14 @@ import {
   type RunResult,
   type Snapshot,
 } from '@cleanyourphone/core';
-import { IPC, type ConnectionState, type RunRequest, type UndoRequest, type UndoResult } from '../shared/ipc.ts';
+import {
+  IPC,
+  type ConnectionState,
+  type ProblemReport,
+  type RunRequest,
+  type UndoRequest,
+  type UndoResult,
+} from '../shared/ipc.ts';
 
 /**
  * `__dirname` exists because the main process always runs as the bundled
@@ -302,6 +313,50 @@ async function performUndo(request: UndoRequest): Promise<UndoResult> {
   return { ...outcome, alreadyComplete: false };
 }
 
+/** Where this project lives, for the pre-filled issue link. */
+const REPOSITORY = 'unusdon/cleanyourphone';
+
+/**
+ * Builds a problem report for a run and puts it on the clipboard.
+ *
+ * Someone whose phone misbehaves will usually not write a bug report from
+ * memory; they will give up. This makes the useful thing a single click.
+ */
+async function reportProblem(runId?: string): Promise<ProblemReport> {
+  const snapshots = listSnapshots(stateDir());
+  const target = runId ? snapshots.find((s) => s.runId === runId) : snapshots[0];
+  const chosen = target?.runId ?? runId;
+
+  const events = chosen ? readJournal(journalPath(stateDir(), chosen)) : [];
+  const labels = new Map<string, string>();
+  for (const [id, entry] of loadCatalog(catalogDataDir()).entries) labels.set(id, entry.label);
+
+  const report = buildReport({
+    events,
+    snapshot: target,
+    appVersion: appVersion(),
+    hostPlatform: process.platform,
+    labels,
+  });
+
+  let copied = true;
+  try {
+    clipboard.writeText(report.markdown);
+  } catch {
+    // A clipboard that refuses must not lose the report: the window still
+    // receives the text and can show it.
+    copied = false;
+  }
+
+  logger.info('report.built', 'problem report prepared', {
+    runId: chosen ?? null,
+    events: events.length,
+    copied,
+  });
+
+  return { markdown: report.markdown, url: issueUrl(REPOSITORY, report), copied };
+}
+
 function registerHandlers(getWindow: () => BrowserWindow | null): void {
   activeWindow = getWindow();
   ipcMain.handle(IPC.connect, async (): Promise<ConnectionState> => {
@@ -327,6 +382,8 @@ function registerHandlers(getWindow: () => BrowserWindow | null): void {
   ipcMain.handle(IPC.undo, async (_event, request: UndoRequest) => performUndo(request));
 
   ipcMain.handle(IPC.listRestorePoints, async (): Promise<Snapshot[]> => listSnapshots(stateDir()));
+
+  ipcMain.handle(IPC.reportProblem, async (_event, runId?: string) => reportProblem(runId));
 
   ipcMain.handle(IPC.appVersion, async (): Promise<string> => appVersion());
 }

@@ -118,6 +118,21 @@ async function runChecks() {
   const resultText = await js('document.body.innerText');
   check('it says nothing was changed', resultText.includes('Nothing on your phone was changed'));
   check(
+    'it offers a way to report a problem',
+    resultText.includes('Something went wrong'),
+  );
+
+  // Clicking it must produce a report without the clipboard or a browser being
+  // involved, so this checks the main process end of it directly.
+  const report = await js(
+    'window.cleanYourPhone.reportProblem().then(r => ({ hasMarkdown: r.markdown.length > 100, url: r.url }))',
+  );
+  check('a problem report is produced', report.hasMarkdown === true);
+  check(
+    'the report links at the project bug template',
+    report.url.includes('/issues/new') && report.url.includes('template=bug.yml'),
+  );
+  check(
     'it reports the count it would have removed',
     resultText.includes('2 items would have been removed'),
   );

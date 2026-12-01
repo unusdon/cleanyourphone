@@ -18,7 +18,13 @@ const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 const readmePath = join(repoRoot, 'README.md');
 
 const block = renderCoverage(computeCoverage(loadCatalogFiles()));
-const readme = readFileSync(readmePath, 'utf8');
+const raw = readFileSync(readmePath, 'utf8');
+
+// Compare on normalised line endings. A Windows checkout has CRLF and the
+// generated block has LF, which would otherwise report the table as stale when
+// every number in it is correct.
+const readme = raw.replace(/\r\n/g, '\n');
+const usesCrlf = raw.includes('\r\n');
 
 const startAt = readme.indexOf(START);
 const endAt = readme.indexOf(END);
@@ -41,5 +47,6 @@ if (process.argv.includes('--check')) {
   process.exit(0);
 }
 
-writeFileSync(readmePath, updated, 'utf8');
+// Write back in whatever convention the file already used.
+writeFileSync(readmePath, usesCrlf ? updated.replace(/\n/g, '\r\n') : updated, 'utf8');
 console.log('README.md verification table updated');

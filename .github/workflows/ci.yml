@@ -23,11 +23,11 @@ jobs:
         # three desktop platforms, not just the maintainer's.
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -53,9 +53,9 @@ jobs:
     name: Desktop app end-to-end
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -75,12 +75,24 @@ jobs:
     name: Dependency audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Fail on a known vulnerability
+      - name: Fail on a vulnerability in anything we ship
+        # The hard gate covers production dependencies only: that is the code
+        # that ends up on someone's computer. A build tool with an advisory in
+        # a transitive dependency is worth knowing about, but blocking every
+        # pull request on it means the gate gets switched off within a month,
+        # and then nothing is checked at all.
+        run: pnpm audit --prod --audit-level low
+
+      - name: Report advisories in build and test tooling
+        # Visibility without a veto. Electron is included here and does ship,
+        # but it is upgraded deliberately rather than by failing an unrelated
+        # pull request, because an Electron major is never a drive-by change.
+        continue-on-error: true
         run: pnpm audit --audit-level moderate

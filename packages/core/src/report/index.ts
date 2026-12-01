@@ -1,0 +1,157 @@
+/**
+ * Turning a run into something a person can paste into an issue.
+ *
+ * Someone whose phone misbehaves after using this will usually not file a bug;
+ * they will uninstall it and say nothing. That silence is the main way "we will
+ * learn from user feedback" fails. This exists to make the useful thing the
+ * easy thing: one button, a report already written, nothing to describe from
+ * memory.
+ *
+ * Everything here is built to be safe to paste in public. The journal on disk
+ * holds absolute paths containing the owner's username and the device's adb
+ * serial; neither appears in a report. When in doubt a field is left out, on
+ * the grounds that a report nobody dares send is worth nothing.
+ */
+import { basename } from 'node:path';
+import type { JournalEvent } from '../execute/journal.ts';
+import { replay } from '../execute/journal.ts';
+import type { Snapshot } from '../snapshot/index.ts';
+
+export interface ReportInput {
+  events: JournalEvent[];
+  /** Restore point for the run, where one was found. */
+  snapshot?: Snapshot | undefined;
+  /** Version of the application that produced the run. */
+  appVersion: string;
+  /** Host operating system, e.g. 'darwin'. */
+  hostPlatform: string;
+  /** Plain-English labels by package name, so the report is readable. */
+  labels?: Map<string, string> | undefined;
+}
+
+export interface Report {
+  /** Markdown, ready to paste. */
+  markdown: string;
+  /** A one-line title for a pre-filled issue. */
+  title: string;
+}
+
+/**
+ * Fields we will not put in a report at any cost.
+ *
+ * The adb serial uniquely identifies a physical handset, and a file path
+ * contains the owner's account name. Neither tells us anything we cannot learn
+ * from the model and the package list.
+ */
+const REDACTED = '(removed from this report)';
+
+function redactPath(path: string | undefined): string {
+  if (!path) return REDACTED;
+  // Keep only the file name, which is a timestamp and a random run id.
+  return basename(path);
+}
+
+function describeDevice(events: JournalEvent[], snapshot: Snapshot | undefined): string[] {
+  const started = events.find((event) => event.type === 'run-started');
+  if (started?.type !== 'run-started') {
+    return snapshot
+      ? [
+          `- Phone: ${snapshot.device.manufacturer} ${snapshot.device.model}`,
+          `- Android: ${snapshot.device.androidRelease} (API ${snapshot.device.sdk})`,
+          `- Manufacturer: ${snapshot.device.oem}`,
+        ]
+      : ['- No device information was recorded.'];
+  }
+  return [
+    `- Phone: ${snapshot?.device.manufacturer ?? 'unknown'} ${started.model}`,
+    `- Android API level: ${started.sdk}`,
+    `- Manufacturer: ${started.oem}`,
+    `- Profile: user ${started.user}`,
+  ];
+}
+
+/** Builds the report. Pure, so the redaction rules are directly testable. */
+export function buildReport(input: ReportInput): Report {
+  const { events, snapshot, appVersion, hostPlatform, labels } = input;
+  const state = replay(events);
+  const name = (packageId: string): string => {
+    const label = labels?.get(packageId);
+    return label ? `${label} (${packageId})` : packageId;
+  };
+
+  const lines: string[] = [];
+
+  lines.push('### What happened', '');
+  lines.push('<!-- Please describe what went wrong, and what you expected instead. -->', '');
+  lines.push('### Run details', '');
+  lines.push(`- Clean Your Phone: ${appVersion}`);
+  lines.push(`- Computer: ${hostPlatform}`);
+  lines.push(`- Run: ${redactPath(state.runId ? `${state.runId}.jsonl` : undefined)}`);
+  if (state.dryRun) lines.push('- This was a rehearsal; nothing was changed.');
+  lines.push(...describeDevice(events, snapshot));
+  lines.push('');
+
+  lines.push('### Result', '');
+  lines.push(`- Outcome: ${state.status ?? 'did not finish'}`);
+  lines.push(`- Removed: ${state.removed.length}`);
+  lines.push(`- Failed: ${state.failed.length}`);
+  lines.push(`- Skipped: ${state.skipped.length}`);
+  lines.push(`- Put back: ${state.restored.length}`);
+  if (state.inFlight.length > 0) {
+    lines.push(`- Interrupted part-way through: ${state.inFlight.length}`);
+  }
+
+  const health = [...events].reverse().find((event) => event.type === 'health-checked');
+  if (health?.type === 'health-checked') {
+    lines.push(`- Phone health afterwards: ${health.ok ? 'fine' : health.detail}`);
+  }
+  lines.push('');
+
+  if (state.removed.length > 0) {
+    lines.push('<details><summary>Removed</summary>', '');
+    for (const id of state.removed) lines.push(`- ${name(id)}`);
+    lines.push('', '</details>', '');
+  }
+
+  if (state.failed.length > 0) {
+    lines.push('### Could not be removed', '');
+    for (const failure of state.failed) {
+      lines.push(`- ${name(failure.packageId)} — ${failure.reason}`);
+    }
+    lines.push('');
+  }
+
+  if (state.restored.length > 0) {
+    lines.push('<details><summary>Put back</summary>', '');
+    for (const id of state.restored) lines.push(`- ${name(id)}`);
+    lines.push('', '</details>', '');
+  }
+
+  lines.push('---', '');
+  lines.push(
+    'This report was generated by the app. It lists package names, your phone',
+    'model and what each operation returned. It does not contain your adb',
+    'serial number, any file path, or anything from inside your apps — no',
+    'accounts, contacts, messages or files.',
+  );
+
+  const model = snapshot?.device.model ?? 'phone';
+  const title =
+    state.failed.length > 0
+      ? `${state.failed.length} removal(s) failed on ${model}`
+      : state.status === 'rolled-back'
+        ? `Run was rolled back on ${model}`
+        : `Problem on ${model}`;
+
+  return { markdown: lines.join('\n'), title };
+}
+
+/** A pre-filled issue URL for the project's bug template. */
+export function issueUrl(repo: string, report: Report): string {
+  const base = `https://github.com/${repo}/issues/new`;
+  const params = new URLSearchParams({
+    template: 'bug.yml',
+    title: report.title,
+  });
+  return `${base}?${params.toString()}`;
+}

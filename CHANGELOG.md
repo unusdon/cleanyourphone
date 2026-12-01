@@ -67,6 +67,26 @@ file is bumped only in a major release, and the tool refuses to read a
   mitigation for Windows installers being unsigned; it does not remove the
   SmartScreen warning, but it gives users something an attacker cannot forge.
 
+- **A "Something went wrong" button** on the finished screen. It builds a
+  report from the run, copies it to the clipboard and opens a pre-filled issue.
+  The report carries no adb serial, no file paths and nothing from inside any
+  app, and says so in its own text; tests assert each of those.
+
+### Changed
+
+- **Electron 33 → 45.** The old major carried fourteen high-severity
+  advisories, including a context isolation bypass — and context isolation is
+  one of this application's primary security controls. Also fixes an install
+  failure on Node 26, where the postinstall silently produced a corrupt binary.
+- **vitest 3 → 5**, clearing two critical advisories in its worker pool. The
+  test runner executes untrusted code from pull requests in CI, so a
+  prototype-pollution-to-RCE there is worth taking seriously even though it
+  never ships.
+- **The dependency gate now fails on production dependencies only**, with a
+  separate non-blocking report for build and test tooling. A gate that fails
+  every pull request over an advisory in a transitive build dependency gets
+  switched off, and then nothing is checked at all.
+
 ### Fixed
 
 - The packaged app shipped without `dist/shared`, so the window loaded, exposed
@@ -81,6 +101,10 @@ file is bumped only in a major release, and the tool refuses to read a
 - The window's sticky action bar covered the last item's text, so a
   consequence an owner needs to read before deciding was unreachable.
 - The window footer showed Electron's version instead of the application's.
+- The generated verification table was reported as out of date on Windows,
+  because a CRLF checkout could never match an LF-generated block. Added a
+  `.gitattributes` that normalises line endings, and the check now compares
+  content rather than line endings.
 
 ### Notes on this release
 

@@ -55,5 +55,7 @@ export {
 } from './snapshot/index.ts';
 export type { JournalEvent, RunState, RunStatus } from './execute/journal.ts';
 export { Journal, findUnfinishedRuns, journalPath, readJournal, replay } from './execute/journal.ts';
+export type { Report, ReportInput } from './report/index.ts';
+export { buildReport, issueUrl } from './report/index.ts';
 export type { Progress, RunOptions, RunResult } from './execute/index.ts';
 export { run } from './execute/index.ts';
