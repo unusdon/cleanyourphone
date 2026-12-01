@@ -3,8 +3,19 @@ node_modules/
 
 # Build output
 dist/
-build/
 *.tsbuildinfo
+
+# Packaged installers. Not ignored by the `dist/` rule above, and a single
+# macOS build is around 400 MB.
+release/
+*.dmg
+*.AppImage
+*.deb
+*.snap
+*.blockmap
+
+# Note: apps/desktop/build holds the icon and the entitlements, which are
+# source and are committed. Only generated output is ignored here.
 
 # Bundled platform-tools (downloaded at build time, never committed)
 vendor/platform-tools/

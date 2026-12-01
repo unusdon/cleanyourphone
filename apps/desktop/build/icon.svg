@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!--
+    A phone with the junk lifting off it. Deliberately few shapes: this has to
+    still read as "phone" at sixteen pixels in a dock or a task bar.
+  -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a63c9"/>
+      <stop offset="1" stop-color="#1b3f87"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
+
+  <!-- The phone body. -->
+  <rect x="330" y="236" width="300" height="556" rx="52"
+        fill="none" stroke="#ffffff" stroke-width="42"/>
+  <!-- Screen, kept as a solid block so the silhouette survives downscaling. -->
+  <rect x="382" y="300" width="196" height="404" rx="18" fill="#ffffff" opacity="0.18"/>
+  <!-- Home indicator. -->
+  <rect x="432" y="734" width="96" height="16" rx="8" fill="#ffffff" opacity="0.85"/>
+
+  <!-- Junk coming off the top right corner, fading as it goes. -->
+  <g fill="#8fd4ff">
+    <rect x="652" y="300" width="92" height="92" rx="22" opacity="0.95"/>
+    <rect x="760" y="208" width="70" height="70" rx="18" opacity="0.65"/>
+    <rect x="840" y="140" width="48" height="48" rx="13" opacity="0.38"/>
+  </g>
+</svg>
