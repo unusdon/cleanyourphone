@@ -12,6 +12,7 @@ mind.**
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178c6?logo=typescript&logoColor=white)](tsconfig.base.json)
 [![Electron](https://img.shields.io/badge/Electron-33-47848f?logo=electron&logoColor=white)](apps/desktop)
 [![Platforms](https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-informational)](#installing)
+[![Status](https://img.shields.io/badge/status-pre--release-e0a23c)](#what-is-not-finished)
 [![No root required](https://img.shields.io/badge/root-not%20required-3ec28f)](#what-this-does-not-do)
 [![Reversible](https://img.shields.io/badge/every%20change-reversible-3ec28f)](#how-undo-works)
 [![Catalogue](https://img.shields.io/badge/catalogue-50%20entries-blue)](packages/catalog/data)
@@ -69,24 +70,36 @@ the app and keeps its files on the phone, which is what makes undo work.
 
 ## Installing
 
-### The desktop app (recommended, nothing else to install)
+### The desktop app
 
-Download the build for your computer from
-[Releases](https://github.com/unusdon/cleanyourphone/releases), open it, and
-plug in your phone. The app brings its own copy of adb; you do not install
-Android tools, a terminal, or anything else.
+> **Not yet published as a download.** The app is complete and tested, but
+> installers are not built or released yet — see
+> [What is not finished](#what-is-not-finished). For now it runs from source:
+>
+> ```bash
+> pnpm install
+> pnpm typecheck
+> pnpm --filter @cleanyourphone/desktop build
+> pnpm --filter @cleanyourphone/desktop start
+> ```
 
-| Platform | Supported |
-| --- | --- |
-| macOS 12+ (Apple silicon and Intel) | Yes |
-| Windows 10 and 11 (x64) | Yes |
-| Linux (x64, AppImage) | Yes |
+Once installers exist, this is the path for someone who will not open a
+terminal: download, open, plug in the phone. The app brings its own copy of
+adb, so there are no Android tools to install.
+
+| Platform | Engine supported | Installer published |
+| --- | --- | --- |
+| macOS 12+ (Apple silicon and Intel) | Yes | Not yet |
+| Windows 10 and 11 (x64) | Yes | Not yet |
+| Linux (x64) | Yes | Not yet |
 
 ### The command line (if you prefer a terminal)
 
+Not published to npm yet. From a clone:
+
 ```bash
-npm install -g @cleanyourphone/cli
-cleanyourphone doctor
+pnpm install && pnpm typecheck
+node packages/cli/dist/main.js doctor
 ```
 
 The CLI looks for an existing `adb` rather than shipping one. If you do not have
@@ -288,6 +301,29 @@ something they cannot use.
 **The Xiaomi second switch is not something we can detect reliably.** If
 removals fail on a Xiaomi or vivo phone, the missing "USB debugging (Security
 settings)" toggle is the first thing to check.
+
+---
+
+## What is not finished
+
+Stated plainly, because a half-finished thing described as finished is worse
+than one described accurately.
+
+**Installers are not built or published.** There is no packaging configuration
+and no release pipeline, so there is nothing on the Releases page. The desktop
+app runs from source today. Packaging also needs code-signing certificates —
+without them macOS and Windows will warn users that the app is untrusted, which
+would undermine the whole point of being usable by someone inexperienced.
+
+**The CLI is not published to npm.** `npm install -g @cleanyourphone/cli` will
+not work yet. Run it from a clone.
+
+**Only one catalogue entry is hardware-verified.** See
+[Honest limits](#honest-limits).
+
+**No Samsung or Xiaomi device has ever run this.** The engine is verified
+against an Android 13 emulator and against captured real-device output. The
+manufacturer-specific catalogue entries are reasoned, cited and unverified.
 
 ---
 
