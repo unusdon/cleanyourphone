@@ -64,6 +64,17 @@ jobs:
         # Build provenance below is what makes a download verifiable instead.
         run: CSC_IDENTITY_AUTO_DISCOVERY=false pnpm exec electron-builder --mac --publish never
 
+      - name: Verify the packaged macOS app actually works
+        if: matrix.os == 'macos-15'
+        working-directory: apps/desktop
+        # The in-tree smoke test cannot catch packaging mistakes, because in a
+        # source tree every file exists whether or not the packager ships it.
+        # This launches the built bundle against the stub device and checks it
+        # reaches the point of reading the phone. It is what caught a release
+        # that loaded its window, exposed its bridge, and then silently did
+        # nothing because one directory was missing from the file globs.
+        run: pnpm smoke:packaged "release/mac-universal/Clean Your Phone.app"
+
       - name: Package (Windows)
         if: matrix.os == 'windows-latest'
         working-directory: apps/desktop
