@@ -57,17 +57,16 @@ workflow rather than from somebody else:
 gh attestation verify <file> --repo unusdon/cleanyourphone
 ```
 
-This matters most on Windows, where the installers are not signed with a code
-signing certificate and the operating system cannot vouch for them. Provenance
-is not a substitute for code signing — it does not stop the warning — but it
-does give you something an attacker cannot forge.
+**No release is code-signed, on any platform.** That is deliberate: signing
+requires a certificate an automated build system can read, and a leaked
+certificate is revoked along with everything it ever signed. We would rather
+not hold that risk, so no signing credential exists in this repository.
 
-macOS builds are additionally signed with a Developer ID certificate and
-notarised by Apple:
-
-```bash
-spctl -a -vv "/Applications/Clean Your Phone.app"
-```
+Provenance is not a substitute for code signing. It does not stop your
+operating system warning you, and it does not prove the software is good — only
+that the file you hold is the one this repository's workflow built, from a
+commit you can go and read. That is the guarantee on offer, and it is worth
+more than a dialog box you clicked through.
 
 ## No secrets in this repository
 

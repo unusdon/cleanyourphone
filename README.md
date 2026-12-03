@@ -13,6 +13,7 @@ mind.**
 [![Electron](https://img.shields.io/badge/Electron-45-47848f?logo=electron&logoColor=white)](apps/desktop)
 [![Platforms](https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-informational)](#installing)
 [![Status](https://img.shields.io/badge/status-pre--release-e0a23c)](#what-is-not-finished)
+[![Builds](https://img.shields.io/badge/builds-unsigned%20%C2%B7%20provenance%20attested-6b7383)](#what-is-not-finished)
 [![No root required](https://img.shields.io/badge/root-not%20required-3ec28f)](#what-this-does-not-do)
 [![Reversible](https://img.shields.io/badge/every%20change-reversible-3ec28f)](#how-undo-works)
 [![Catalogue](https://img.shields.io/badge/catalogue-50%20entries-blue)](packages/catalog/data)
@@ -80,11 +81,11 @@ Download, open, plug in the phone. On first run the app fetches adb from Google
 automatically — you install no Android tools by hand, and we do not
 redistribute Google's. It needs an internet connection once, for that.
 
-| Platform | Installer | Signed |
+| Platform | Installer | Code-signed |
 | --- | --- | --- |
-| macOS 12+ (one universal download, Apple silicon and Intel) | `.dmg`, ~173 MB | Yes — Developer ID, notarised |
-| Windows 10 and 11 (x64, arm64) | `.exe` installer | **No** — SmartScreen will warn |
-| Linux (x64, arm64) | AppImage and `.deb` | Unsigned by convention; verify the checksum |
+| macOS 12+ (one universal download, Apple silicon and Intel) | `.dmg`, ~173 MB | No — see below |
+| Windows 10 and 11 (x64, arm64) | `.exe` installer | No — see below |
+| Linux (x64, arm64) | AppImage and `.deb` | Unsigned by convention |
 
 To build them yourself:
 
@@ -94,7 +95,37 @@ pnpm --filter @cleanyourphone/desktop build
 pnpm --filter @cleanyourphone/desktop dist
 ```
 
-See [RELEASING.md](RELEASING.md) for signing and notarisation.
+
+#### Your computer will warn you, and it is right to
+
+**These builds are not code-signed, deliberately.** Code signing means keeping a
+certificate somewhere an automated build system can read it. A leaked
+certificate gets revoked along with everything ever signed by it, and this
+project has chosen not to carry that risk — there are no signing credentials in
+this repository at all.
+
+The consequence is visible and we are not hiding it: your operating system does
+not recognise the publisher and says so.
+
+- **macOS:** "cannot be opened because the developer cannot be verified."
+  Right-click the app, choose **Open**, then **Open** again.
+- **Windows:** a blue SmartScreen panel. Choose **More info**, then **Run
+  anyway**.
+
+You should not click past those warnings because a README told you to.
+**Verify the download instead.** Every released file carries signed build
+provenance from GitHub Actions, proving it was built by this repository's
+workflow from a specific commit — which an attacker cannot forge:
+
+```bash
+gh attestation verify "Clean Your Phone-0.1.0-universal.dmg" --repo unusdon/cleanyourphone
+```
+
+Checksums are published with every release in `SHA256SUMS-*.txt`.
+
+This is a worse first run than a signed app would be, and it is on the
+[list of things that are not finished](#what-is-not-finished).
+
 
 #### Installing on Windows
 
@@ -403,18 +434,17 @@ installers build, and a test launches the packaged macOS app and verifies it
 reaches the point of reading a phone — but no version has been tagged, so the
 Releases page is empty.
 
-**Windows builds are unsigned.** SmartScreen tells users the publisher is
-unknown. Fixing it needs a Windows code-signing certificate from a commercial
-CA — roughly $200–400 a year, a separate purchase from an Apple Developer
-membership, and an OV certificate builds reputation slowly enough that warnings
-persist for a while even after buying one.
+**Nothing is code-signed, on either platform.** macOS and Windows both warn
+that the publisher is unknown, and getting past it takes a deliberate
+right-click or a click through a SmartScreen panel. For a tool whose whole
+premise is being usable by someone who does not open terminals, that is a real
+barrier, and build provenance does not fully substitute for it.
 
-Until then every binary ships with signed build provenance and a published
-SHA-256, so the download is verifiable even though it is unsigned — see
-[Installing on Windows](#installing-on-windows). That is a reasonable answer
-for a developer and a poor one for the person this tool is actually for, which
-is why it stays on this list. macOS is not affected: those builds are signed
-with a Developer ID certificate and notarised by Apple.
+This is a deliberate trade rather than an oversight. Signing means a
+certificate an automated system can read, and a leaked one is revoked along
+with everything it ever signed. Published provenance and checksums keep a
+download verifiable in the meantime. If the balance changes, the route back is
+documented in [RELEASING.md](RELEASING.md).
 
 **The CLI is not published to npm.** `npm install -g @cleanyourphone/cli` will
 not work yet. Run it from a clone.

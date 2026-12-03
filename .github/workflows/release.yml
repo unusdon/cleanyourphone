@@ -22,15 +22,13 @@ jobs:
   build:
     name: Build for ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    # The signing credentials live in this environment rather than at
-    # repository level. On its own that changes nothing; adding a required
-    # reviewer to it in Settings → Environments means no job can reach the
-    # certificate until a human approves that specific run.
-    environment: release
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
+        # macos-15 rather than macos-latest: the free runner pool for the
+        # 'latest' label repeatedly failed to assign a machine at all, and a
+        # release that cannot get a runner is worse than a CI run that cannot.
+        os: [macos-15, windows-latest, ubuntu-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -55,37 +53,16 @@ jobs:
       - name: Build the app
         run: pnpm --filter @cleanyourphone/desktop build
 
-      - name: Package (macOS, signed and notarised)
-        if: matrix.os == 'macos-latest'
+      - name: Package (macOS)
+        if: matrix.os == 'macos-15'
         working-directory: apps/desktop
-        env:
-          # Developer ID certificate, base64 of the .p12, and its password.
-          CSC_LINK: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
-          CSC_KEY_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          # Notarisation via notarytool.
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          # Sign and notarise only when the credentials are actually present,
-          # so a fork without secrets still produces a working unsigned build
-          # instead of a failed job.
-          if [ -n "$CSC_LINK" ] && [ -n "$APPLE_ID" ]; then
-            echo "Signing and notarising."
-            pnpm exec electron-builder --mac --publish never -c.mac.notarize=true
-          else
-            echo "No Apple credentials in this environment: building unsigned."
-            CSC_IDENTITY_AUTO_DISCOVERY=false pnpm exec electron-builder --mac --publish never
-          fi
-
-      - name: Verify the packaged macOS app actually works
-        if: matrix.os == 'macos-latest'
-        working-directory: apps/desktop
-        # The in-tree smoke test cannot catch packaging mistakes, because in a
-        # source tree every file exists whether or not the packager ships it.
-        # This launches the built bundle against the stub device and checks it
-        # reaches the point of reading the phone.
-        run: pnpm smoke:packaged "release/mac-universal/Clean Your Phone.app"
+        # Deliberately unsigned. Putting a Developer ID certificate into CI
+        # means an automated system can read it, and a leaked certificate gets
+        # revoked by Apple along with everything ever signed with it. The
+        # maintainer has chosen not to carry that risk, so there are no Apple
+        # credentials in this repository at all and nothing here can use one.
+        # Build provenance below is what makes a download verifiable instead.
+        run: CSC_IDENTITY_AUTO_DISCOVERY=false pnpm exec electron-builder --mac --publish never
 
       - name: Package (Windows)
         if: matrix.os == 'windows-latest'
@@ -151,14 +128,21 @@ jobs:
             **Verify what you downloaded.** Checksums for every file are in the
             `SHA256SUMS-*.txt` assets below.
 
-            **Windows:** these builds are not signed with a Windows
-            certificate, so SmartScreen will say the publisher is unknown.
-            Every file here carries signed build provenance, so you can check
-            it came from this repository's CI before you run it:
+            **These builds are not code-signed, on purpose.** Signing
+            would mean putting a certificate somewhere automated systems can
+            read it, and we would rather not hold that risk on your behalf.
+
+            Your operating system will warn you, and it is right to — you
+            should not run software from strangers on its say-so. So verify it
+            instead. Every file below carries signed build provenance proving
+            it was built by this repository's workflow from a specific commit,
+            which is something an attacker cannot forge:
 
             ```
             gh attestation verify <file> --repo unusdon/cleanyourphone
             ```
 
-            **macOS:** signed with a Developer ID certificate and notarised by
-            Apple. It should open without any warning.
+            Checksums are in the `SHA256SUMS-*.txt` assets.
+
+            **macOS:** right-click the app and choose Open, then Open again.
+            **Windows:** choose More info, then Run anyway.

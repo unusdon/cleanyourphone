@@ -52,8 +52,11 @@ file is bumped only in a major release, and the tool refuses to read a
 
 - **Installers for macOS, Windows and Linux**, built by GitHub Actions from a
   tagged commit into a draft release, with SHA-256 checksums for every file.
-  macOS is a single universal download signed with a Developer ID certificate
-  and notarised; Windows builds are not signed yet and SmartScreen will say so.
+  macOS is a single universal download covering Apple silicon and Intel.
+  Nothing is code-signed, deliberately: signing means a certificate an
+  automated system can read, and a leaked one is revoked along with everything
+  it ever signed. Both macOS and Windows will warn that the publisher is
+  unknown, and the release notes say exactly that and how to verify instead.
 - **A test that verifies the packaged app**, not just the source tree, by
   launching the built bundle against a stub device and watching which adb
   commands it issues.
