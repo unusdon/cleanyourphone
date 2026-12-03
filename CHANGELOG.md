@@ -90,6 +90,16 @@ file is bumped only in a major release, and the tool refuses to read a
   every pull request over an advisory in a transitive build dependency gets
   switched off, and then nothing is checked at all.
 
+### Security
+
+- Forced `tar` to 8.x through a pnpm override. `electron-builder` pulls it in
+  transitively at a version carrying eighteen high-severity advisories,
+  including one where unpacking never completes. It is build tooling rather
+  than shipped code, so the production audit was clean either way, but a
+  packager that handles archives is not where to leave a known archive bug.
+  Verified by building and launching a packaged application afterwards, not
+  only by re-running the audit.
+
 ### Fixed
 
 - The packaged app shipped without `dist/shared`, so the window loaded, exposed
