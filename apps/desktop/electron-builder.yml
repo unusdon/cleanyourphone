@@ -103,6 +103,11 @@ nsis:
   deleteAppDataOnUninstall: false
 
 linux:
+  # Without this, electron-builder derives the executable name from the npm
+  # package name, which is scoped — '@cleanyourphone/desktop' becomes
+  # '@cleanyourphonedesktop' and is rejected as a file path. macOS and Windows
+  # use productName instead, so only Linux is affected.
+  executableName: cleanyourphone
   category: Utility
   synopsis: Remove preinstalled bloatware, ads and tracking from an Android phone
   description: >-
