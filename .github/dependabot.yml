@@ -12,3 +12,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Actions are pinned to commit SHAs so a moved tag cannot change what runs
+    # in a workflow that holds a signing certificate. Dependabot understands
+    # the "# vX.Y.Z" comment beside each SHA and keeps them current, so pinning
+    # does not mean going stale.
