@@ -108,6 +108,12 @@ linux:
   # '@cleanyourphonedesktop' and is rejected as a file path. macOS and Windows
   # use productName instead, so only Linux is affected.
   executableName: cleanyourphone
+  # Same root cause as executableName: left to itself, electron-builder names
+  # Linux artefacts after the npm package name, and this package is scoped, so
+  # '@cleanyourphone/desktop' becomes a path with a directory separator in it
+  # and fpm fails writing into a directory that does not exist. Naming them
+  # explicitly also gives the lowercase, space-free filenames Linux expects.
+  artifactName: cleanyourphone-${version}-${arch}.${ext}
   category: Utility
   synopsis: Remove preinstalled bloatware, ads and tracking from an Android phone
   description: >-
