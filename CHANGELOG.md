@@ -9,6 +9,14 @@ file is bumped only in a major release, and the tool refuses to read a
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.1.0] - 2026-12-03
+
+First release. Not yet run on a Samsung or a Xiaomi by anyone; see the
+verification table in the README for exactly how much of the catalogue has
+been confirmed on real hardware, which is one entry of fifty.
+
 ### Added
 
 - **Safety guard layer.** Every removal is judged before it happens, against
@@ -126,3 +134,6 @@ was: one entry, verified on a Pixel 3a emulator running Android 13. Everything
 else ships as `community-reported` and is labelled as such in the interface.
 Contributions from real hardware are the single most useful thing this project
 can receive.
+
+[Unreleased]: https://github.com/unusdon/cleanyourphone/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/unusdon/cleanyourphone/releases/tag/v0.1.0
