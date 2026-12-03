@@ -45,9 +45,20 @@ repository secrets under *Settings → Secrets and variables → Actions*:
 | `APPLE_APP_SPECIFIC_PASSWORD` | An app-specific password, **not** your Apple ID password | [appleid.apple.com](https://appleid.apple.com) → Sign-In and Security → App-Specific Passwords |
 | `APPLE_TEAM_ID` | Your 10-character team identifier | [developer.apple.com/account](https://developer.apple.com/account) → Membership |
 
-Use a **Developer ID Application** certificate, not a *Mac App Store* one. We
-distribute outside the App Store, and we have to: this project is GPL-3.0, and
-the GPL is incompatible with the App Store's terms.
+Use a **Developer ID Application** certificate, not a *Mac App Store* one.
+
+This is the normal, supported way to ship a Mac app from your own site, and it
+is what the overwhelming majority of notarised macOS software uses. Notarisation
+is an automated malware scan — it does not inspect licences — and signing
+open-source software this way, GPL included, is routine. VLC is GPL and ships
+as a signed, notarised Mac app to this day.
+
+The one thing to avoid is the *Mac App Store*, whose terms genuinely do
+conflict with the GPL; that is what got VLC pulled from the iOS App Store in
+2011. We are not affected, and cannot be by accident: the build produces `dmg`
+and `zip` only, and there is no `mas` target anywhere in this project. Nothing
+here submits anything to Apple for review, and your developer account is not
+exposed to any licence question by signing these builds.
 
 The workflow signs and notarises only when `CSC_LINK` and `APPLE_ID` are both
 present, so a fork without secrets still produces a working unsigned build
