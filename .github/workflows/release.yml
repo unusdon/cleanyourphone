@@ -11,6 +11,13 @@ on:
         description: Tag to build (must already exist)
         required: true
 
+# Queue rather than cancel. Two runs for the same tag should not race each
+# other into the same draft release, but cancelling one half-way through
+# uploading artefacts would be worse than making it wait.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
   # Required to publish build provenance, which is how someone can verify an
