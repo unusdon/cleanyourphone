@@ -97,10 +97,36 @@ jobs:
         working-directory: apps/desktop/release
         run: |
           # A published checksum is the only way someone can tell our build
-          # from someone else's.
-          find . -maxdepth 1 -type f \
-            \( -name '*.dmg' -o -name '*.zip' -o -name '*.exe' -o -name '*.AppImage' -o -name '*.deb' \) \
-            -exec shasum -a 256 {} \; | tee SHA256SUMS-${{ matrix.os }}.txt
+          # from someone else's, so this must not fail quietly.
+          #
+          # `find` is deliberately not used: on a Windows runner it resolves to
+          # Windows' own FIND.EXE, which takes different arguments, and because
+          # the result was piped the step's exit status came from the pipe's
+          # last command. The checksum file came out empty and the step passed,
+          # and the release then failed on a zero-byte asset.
+          set -euo pipefail
+          shopt -s nullglob
+
+          if command -v sha256sum >/dev/null 2>&1; then
+            hash() { sha256sum "$@"; }
+          else
+            hash() { shasum -a 256 "$@"; }
+          fi
+
+          files=( *.dmg *.zip *.exe *.AppImage *.deb )
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No installers found to checksum. Packaging produced nothing."
+            ls -la
+            exit 1
+          fi
+
+          hash "${files[@]}" | tee "SHA256SUMS-${{ matrix.os }}.txt"
+
+          # Belt and braces: a zero-byte asset is rejected by the releases API,
+          # and finding that out here is far better than at upload time.
+          [ -s "SHA256SUMS-${{ matrix.os }}.txt" ] || {
+            echo "Checksum file is empty."; exit 1;
+          }
 
       - name: Attest where these binaries came from
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
